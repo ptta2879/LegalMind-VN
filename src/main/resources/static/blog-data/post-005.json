@@ -1,0 +1,12 @@
+{
+  "id": "005",
+  "title": "Deploy và vận hành: Docker, monitoring và những bài học thực tế",
+  "slug": "deploy-docker-monitoring-bai-hoc",
+  "date": "2025-03-15",
+  "author": "Huỳnh Xuân An",
+  "tags": ["Docker", "Deploy", "Monitoring", "DevOps", "Production"],
+  "summary": "Chặng đường từ localhost đến production luôn có nhiều bất ngờ. Bài viết tổng kết quá trình containerize ứng dụng, cấu hình môi trường, và những vấn đề phát sinh thực tế khi hệ thống được sử dụng.",
+  "coverImage": "../image/cover-05.png",
+  "readTime": 6,
+  "content": "<h2>Containerize với Docker</h2><p>Multi-stage Dockerfile giúp giảm image size từ ~800MB xuống ~180MB. Stage đầu dùng Maven để build JAR, stage cuối chỉ cần JRE minimal:</p><pre><code>FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /app\nCOPY . .\nRUN mvn package -DskipTests\n\nFROM eclipse-temurin:21-jre-alpine\nCOPY --from=build /app/target/*.jar app.jar\nENTRYPOINT [\"java\", \"-jar\", \"app.jar\"]</code></pre><h2>Docker Compose cho local development</h2><p>Stack gồm: Spring Boot app + PostgreSQL (với pgvector extension) + Redis (cache embedding kết quả). Volume persist đảm bảo dữ liệu không mất khi restart container.</p><h2>Vấn đề phát sinh trong production</h2><ul><li><strong>Memory leak:</strong> Connection pool không được release đúng cách khi LLM timeout. Fix bằng cách set timeout và circuit breaker.</li><li><strong>Embedding cost:</strong> Mỗi câu hỏi gọi API embedding tốn tiền. Cache embedding của câu hỏi đã hỏi bằng Redis giảm 60% chi phí.</li><li><strong>Cold start:</strong> pgvector index HNSW cần warmup. Pre-load index khi khởi động app.</li></ul><h2>Monitoring</h2><p>Tích hợp Spring Boot Actuator + Micrometer để export metrics. Dashboard theo dõi: response time trung bình, số lượng query/phút, tỷ lệ cache hit, chi phí API theo ngày.</p><h2>Nhìn lại và hướng tới</h2><p>Dự án đã xử lý hơn 2000 văn bản pháp luật với ~150,000 chunks. Bước tiếp theo: fine-tune embedding model riêng cho tiếng Việt pháp luật và xây dựng hệ thống cập nhật văn bản tự động từ nguồn chính thống.</p>"
+}

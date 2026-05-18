@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+
+<!--
+  Copyright 2026 Pham Thai Thien An
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RAG Legal Document System — Flow Diagram</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: .5px;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: .9rem;
+      color: #94a3b8;
+      margin-bottom: 48px;
+    }
+
+    /* ─── Two-column layout ─── */
+    .page {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px 60px;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* ─── Phase wrapper ─── */
+    .phase {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .phase-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #94a3b8;
+      margin-bottom: 18px;
+    }
+    .phase-title .badge {
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    /* ─── Step cards ─── */
+    .step {
+      position: relative;
+      background: #1e2330;
+      border: 1px solid #2d3748;
+      border-radius: 14px;
+      padding: 18px 20px 16px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .step:hover {
+      border-color: #4f6ef7;
+      box-shadow: 0 0 0 3px rgba(79,110,247,.15);
+    }
+
+    /* connector arrow between steps */
+    .step + .arrow-down {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 34px;
+      color: #4a5568;
+      font-size: 1.3rem;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+
+    .step-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .step-meta { flex: 1; }
+
+    .step-number {
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+
+    .step-name {
+      font-size: .97rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.3;
+    }
+
+    .step-tech {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tag {
+      font-size: .63rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      letter-spacing: .3px;
+    }
+
+    .step-desc {
+      margin-top: 11px;
+      font-size: .8rem;
+      color: #94a3b8;
+      line-height: 1.6;
+      border-top: 1px solid #2d3748;
+      padding-top: 10px;
+    }
+
+    .step-desc ul {
+      list-style: none;
+      padding: 0;
+    }
+    .step-desc ul li::before {
+      content: '›';
+      margin-right: 6px;
+      color: #4f6ef7;
+      font-weight: 700;
+    }
+    .step-desc ul li { margin-bottom: 3px; }
+
+    /* ─── Colour themes ─── */
+    /* Phase A — Ingestion (left) */
+    .phase-a .phase-title .badge { background: #1d3461; color: #60a5fa; }
+    .phase-a .step { border-left: 3px solid #3b82f6; }
+    .phase-a .step-icon { background: #1d3461; color: #60a5fa; }
+    .phase-a .tag { background: #1d3461; color: #93c5fd; }
+
+    /* Phase B — Query / Retrieval (right) */
+    .phase-b .phase-title .badge { background: #1c3a2e; color: #34d399; }
+    .phase-b .step { border-left: 3px solid #10b981; }
+    .phase-b .step-icon { background: #1c3a2e; color: #34d399; }
+    .phase-b .tag { background: #1c3a2e; color: #6ee7b7; }
+
+    /* scoring steps — amber */
+    .step.scoring { border-left: 3px solid #f59e0b; }
+    .step.scoring .step-icon { background: #2d2008; color: #fbbf24; }
+    .step.scoring .tag { background: #2d2008; color: #fde68a; }
+
+    /* result step — purple */
+    .step.result { border-left: 3px solid #a855f7; }
+    .step.result .step-icon { background: #2d1b4e; color: #c084fc; }
+    .step.result .tag { background: #2d1b4e; color: #d8b4fe; }
+
+    /* ─── Center join arrow ─── */
+    .center-join {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .join-label {
+      background: #1e2330;
+      border: 1px dashed #4f6ef7;
+      color: #818cf8;
+      font-size: .75rem;
+      font-weight: 600;
+      padding: 6px 18px;
+      border-radius: 8px;
+      margin: 6px 0;
+    }
+    .join-arrow {
+      color: #4a5568;
+      font-size: 1.4rem;
+    }
+
+    /* ─── Bottom phases (full width) ─── */
+    .phase-bottom {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    .phase-bottom .step + .arrow-down { display: none; }
+
+    .horizontal-flow {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+    }
+    .hf-step {
+      flex: 1;
+    }
+    .hf-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4a5568;
+      font-size: 1.4rem;
+      padding: 0 6px;
+      flex-shrink: 0;
+    }
+
+    /* ─── Legend ─── */
+    .legend {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .75rem;
+      color: #94a3b8;
+    }
+    .legend-dot {
+      width: 12px; height: 12px;
+      border-radius: 3px;
+    }
+
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; }
+      .phase-bottom { grid-template-columns: 1fr; }
+      .horizontal-flow { flex-direction: column; }
+      .hf-arrow { transform: rotate(90deg); }
+      .center-join { display: none; }
+    }
+
+    /* ─── Business Context Section ─── */
+    .biz-section {
+      max-width: 1300px;
+      margin: 0 auto 56px;
+      padding: 0 20px;
+    }
+    .biz-section-title {
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #64748b;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .biz-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #2d3748;
+    }
+
+    /* User personas row */
+    .personas {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .persona {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #1a2035;
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: .82rem;
+      color: #cbd5e1;
+      flex: 1;
+      min-width: 170px;
+    }
+    .persona-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .persona-role {
+      font-weight: 700;
+      color: #f1f5f9;
+      font-size: .84rem;
+    }
+    .persona-desc {
+      font-size: .73rem;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    /* Business journey */
+    .biz-journey {
+      background: #131926;
+      border: 1px solid #1e2d45;
+      border-radius: 16px;
+      padding: 28px 32px;
+    }
+    .biz-journey-title {
+      font-size: .78rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 22px;
+    }
+    .biz-steps {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      flex-wrap: nowrap;
+    }
+    .biz-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 8px;
+      min-width: 120px;
+    }
+    .biz-step-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .biz-step-label {
+      font-size: .78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.35;
+      margin-bottom: 5px;
+    }
+    .biz-step-sublabel {
+      font-size: .68rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+    .biz-arrow {
+      display: flex;
+      align-items: center;
+      padding-top: 16px;
+      color: #334155;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    /* Color variants for biz steps */
+    .biz-step.input .biz-step-circle   { background: #1a2d4a; color: #60a5fa; border: 2px solid #2563eb; }
+    .biz-step.search .biz-step-circle  { background: #1a3328; color: #34d399; border: 2px solid #059669; }
+    .biz-step.results .biz-step-circle { background: #2d2008; color: #fbbf24; border: 2px solid #d97706; }
+    .biz-step.insight .biz-step-circle { background: #2d1b4e; color: #c084fc; border: 2px solid #7c3aed; }
+    .biz-step.decision .biz-step-circle{ background: #1f2937; color: #f87171; border: 2px solid #dc2626; }
+
+    .biz-value {
+      margin-top: 24px;
+      background: #0f172a;
+      border-left: 3px solid #4f6ef7;
+      border-radius: 0 10px 10px 0;
+      padding: 14px 20px;
+      font-size: .8rem;
+      color: #94a3b8;
+      line-height: 1.7;
+    }
+    .biz-value strong { color: #818cf8; }
+
+    @media (max-width: 900px) {
+      .biz-steps { flex-direction: column; align-items: center; gap: 4px; }
+      .biz-arrow { transform: rotate(90deg); padding: 0; }
+      .personas { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>⚖️ RAG Legal Case Similarity System</h1>
+<p class="subtitle">Luồng xử lý từ kho PDF bản án → Vector DB → Truy xuất & Xếp hạng bản án tương tự</p>
+
+<!-- ═══════════════════════════════════════════════════════
+     BUSINESS CONTEXT
+═══════════════════════════════════════════════════════ -->
+<div class="biz-section">
+
+  <div class="biz-section-title">🎯 Bối cảnh nghiệp vụ — Ai dùng &amp; dùng để làm gì?</div>
+
+  <!-- Personas -->
+  <div class="personas">
+    <div class="persona">
+      <div class="persona-icon">👨‍⚖️</div>
+      <div>
+        <div class="persona-role">Luật sư / Luật gia</div>
+        <div class="persona-desc">Xây dựng chiến lược bào chữa dựa trên tiền lệ bản án</div>
+      </div>
+    </div>
+    <div class="persona">
+      <div class="persona-icon">🎓</div>
+      <div>
+        <div class="persona-role">Sinh viên Luật</div>
+        <div class="persona-desc">Nghiên cứu phán quyết &amp; luồng lập luận của thẩm phán</div>
+      </div>
+    </div>
+    <div class="persona">
+      <div class="persona-icon">🏛️</div>
+      <div>
+        <div class="persona-role">Thẩm phán / Thư ký tòa</div>
+        <div class="persona-desc">Tham khảo bản án tương tự để đảm bảo tính nhất quán phán quyết</div>
+      </div>
+    </div>
+    <div class="persona">
+      <div class="persona-icon">🏢</div>
+      <div>
+        <div class="persona-role">Doanh nghiệp / Pháp chế</div>
+        <div class="persona-desc">Đánh giá rủi ro pháp lý dựa trên kết quả các vụ án tương tự</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Business Journey -->
+  <div class="biz-journey">
+    <div class="biz-journey-title">📌 Hành trình người dùng — Từ hồ sơ vụ việc đến quyết định chiến lược</div>
+    <div class="biz-steps">
+
+      <div class="biz-step input">
+        <div class="biz-step-circle">📁</div>
+        <div class="biz-step-label">Có hồ sơ<br/>vụ việc</div>
+        <div class="biz-step-sublabel">Văn bản tranh chấp,<br/>đơn khởi kiện,<br/>hợp đồng…</div>
+      </div>
+
+      <div class="biz-arrow">→</div>
+
+      <div class="biz-step search">
+        <div class="biz-step-circle">🔍</div>
+        <div class="biz-step-label">Tìm kiếm<br/>bản án tương tự</div>
+        <div class="biz-step-sublabel">Nhập hồ sơ vào hệ thống;<br/>LLM + Vector Search<br/>tự động phân tích</div>
+      </div>
+
+      <div class="biz-arrow">→</div>
+
+      <div class="biz-step results">
+        <div class="biz-step-circle">📋</div>
+        <div class="biz-step-label">Xem danh sách<br/>bản án khớp</div>
+        <div class="biz-step-sublabel">Xếp hạng theo mức độ<br/>tương đồng pháp lý;<br/>kèm điểm số &amp; tóm tắt</div>
+      </div>
+
+      <div class="biz-arrow">→</div>
+
+      <div class="biz-step insight">
+        <div class="biz-step-circle">🧠</div>
+        <div class="biz-step-label">Tham khảo phán<br/>quyết &amp; lập luận</div>
+        <div class="biz-step-sublabel">Đọc luồng suy luận;<br/>điều luật áp dụng;<br/>kết quả phán quyết</div>
+      </div>
+
+      <div class="biz-arrow">→</div>
+
+      <div class="biz-step decision">
+        <div class="biz-step-circle">⚡</div>
+        <div class="biz-step-label">Đưa ra quyết<br/>định &amp; chiến lược</div>
+        <div class="biz-step-sublabel">Lập luận pháp lý;<br/>chiến lược tố tụng;<br/>đánh giá rủi ro</div>
+      </div>
+
+    </div>
+
+    <div class="biz-value">
+      <strong>Giá trị cốt lõi:</strong> Thay vì đọc thủ công hàng nghìn bản án, hệ thống tự động tìm những vụ án có
+      <strong>cùng nguyên nhân tranh chấp, sự kiện pháp lý, quan hệ pháp lý và điều luật áp dụng</strong> — giúp người
+      dùng rút ngắn thời gian nghiên cứu từ <strong>hàng tuần xuống vài giây</strong>, đồng thời có cơ sở tiền lệ
+      vững chắc cho mọi quyết định pháp lý.
+    </div>
+  </div>
+
+</div><!-- /biz-section -->
+
+<div class="page">
+
+  <!-- ══════════════════════════════════════════════════
+       LEFT COLUMN — PHASE A: INGESTION PIPELINE
+  ══════════════════════════════════════════════════ -->
+  <div class="phase phase-a">
+    <div class="phase-title">
+      <span class="badge">PHASE A</span>
+      Xây dựng kho dữ liệu (Offline Ingestion)
+    </div>
+
+    <!-- Step A1 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-icon">📂</div>
+        <div class="step-meta">
+          <div class="step-number">Step A-1</div>
+          <div class="step-name">Quét & Đăng ký file PDF bản án</div>
+          <div class="step-tech">
+            <span class="tag">ScanPdfFileConfig</span>
+            <span class="tag">Spring Batch</span>
+            <span class="tag">BATCH_JOB_FILES</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-desc">
+        <ul>
+          <li>Quét thư mục <code>docs/case-pdf/</code>, ghi metadata file vào DB</li>
+          <li>Trạng thái khởi tạo: <code>PENDING</code> — chờ xử lý</li>
+          <li>Chuyển đổi PDF → TXT bằng <code>ApachePdfBox</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="arrow-down">↓</div>
+
+    <!-- Step A2 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-icon">🤖</div>
+        <div class="step-meta">
+          <div class="step-number">Step A-2</div>
+          <div class="step-name">LLM trích xuất yếu tố pháp lý từ bản án</div>
+          <div class="step-tech">
+            <span class="tag">SummarizingJobConfig</span>
+            <span class="tag">Gemini / ChatModel</span>
+            <span class="tag">SummaryAssistant</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-desc">
+        <ul>
+          <li><strong>Tóm tắt</strong> (summary) toàn bộ vụ án</li>
+          <li><strong>Nguyên nhân</strong> tranh chấp (causeOfAction)</li>
+          <li><strong>Sự kiện pháp lý</strong> (facts[])</li>
+          <li><strong>Quan hệ pháp lý</strong> (legalRelations[])</li>
+          <li><strong>Điều luật áp dụng</strong> (articles[])</li>
+          <li>Kết quả lưu file JSON chunk + DB <code>SUMMARY_FILES</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="arrow-down">↓</div>
+
+    <!-- Step A3 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-icon">🔢</div>
+        <div class="step-meta">
+          <div class="step-number">Step A-3</div>
+          <div class="step-name">Tạo Vector Embedding & lưu ChromaDB</div>
+          <div class="step-tech">
+            <span class="tag">JudgmentConfigJob</span>
+            <span class="tag">ONNX Embedding Model</span>
+            <span class="tag">ChromaDB</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-desc">
+        <ul>
+          <li>Đọc JSON chunk, chuẩn hoá văn bản bằng <code>NormalizeForPdfFileUtil</code></li>
+          <li>Mỗi yếu tố pháp lý → <code>TextSegment</code> kèm metadata <code>category</code> &amp; <code>fileName</code></li>
+          <li>ONNX Embedding Model tạo vector cho từng segment</li>
+          <li>Lưu vào <strong>ChromaDB</strong> collection <code>legal_documents</code></li>
+          <li>Ghi <code>DOCUMENT_CHUNKS</code> với <code>chroma_vector_id</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- DB badge bottom -->
+    <div class="arrow-down">↓</div>
+    <div class="step" style="background:#151b29;border-style:dashed;border-color:#3b82f6;">
+      <div class="step-header">
+        <div class="step-icon" style="background:#0d2240;color:#60a5fa;">🗄️</div>
+        <div class="step-meta">
+          <div class="step-number">Storage</div>
+          <div class="step-name">ChromaDB — Vector Store</div>
+          <div class="step-tech">
+            <span class="tag">category: summary | facts | legal | article | cause</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-desc">
+        Mỗi bản án được lưu thành nhiều vector, mỗi vector gắn tag <strong>category</strong> để lọc chính xác khi truy xuất.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       RIGHT COLUMN — PHASE B: QUERY PIPELINE
+  ══════════════════════════════════════════════════ -->
+  <div class="phase phase-b">
+    <div class="phase-title">
+      <span class="badge">PHASE B</span>
+      Xử lý hồ sơ vụ việc mới (Online Query)
+    </div>
+
+    <!-- Step B1 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-icon">📋</div>
+        <div class="step-meta">
+          <div class="step-number">Step B-1</div>
+          <div class="step-name">Nhận nội dung hồ sơ vụ việc</div>
+          <div class="step-tech">
+            <span class="tag">ExtractContentController</span>
+            <span class="tag">REST API</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-desc">
+        <ul>
+          <li>Client gửi nội dung hồ sơ (text) qua HTTP POST</li>
+          <li>Validate đầu vào, chuyển sang service xử lý</li>
+        </ul>
+      </div>
+    </div>
+    <div class="arrow-down">↓</div>
+
+    <!-- Step B2 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-icon">🤖</div>
+        <div class="step-meta">
+          <div class="step-number">Step B-2</div>
+          <div class="step-name">LLM trích xuất yếu tố pháp lý từ hồ sơ</div>
+          <div class="step-tech">
+            <span class="tag">ExtractContentServiceImpl</span>
+            <span class="tag">ExtractAssistant</span>
+            <span class="tag">ChatModel RAG</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-desc">
+        <ul>
+          <li>Dùng Prompt Template cấu hình sẵn (DB <code>PROMPT_TEMPLATES</code>)</li>
+          <li>LLM phân tích &amp; trả về <code>SummaryAnswerPOJO</code>:</li>
+          <li>→ <strong>summary</strong>, <strong>causeOfAction</strong>, <strong>facts[]</strong>, <strong>legalRelations[]</strong>, <strong>articles[]</strong></li>
+          <li>Kết quả trả về <code>ExtractResponeDTO</code> cho client &amp; tiếp tục RAG</li>
+        </ul>
+      </div>
+    </div>
+    <div class="arrow-down">↓</div>
+
+    <!-- Step B3 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-icon">🔀</div>
+        <div class="step-meta">
+          <div class="step-number">Step B-3</div>
+          <div class="step-name">Query Transformer — Gán tag category</div>
+          <div class="step-tech">
+            <span class="tag">RagQueryTransformer</span>
+            <span class="tag">QueryTransformer</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-desc">
+        Từ mỗi yếu tố pháp lý tạo query có tiền tố category:
+        <ul style="margin-top:6px">
+          <li><code>[SUMMARY]</code> tóm tắt vụ án…</li>
+          <li><code>[CAUSE]</code> nguyên nhân tranh chấp…</li>
+          <li><code>[FACTS]</code> sự kiện pháp lý…</li>
+          <li><code>[LEGAL]</code> quan hệ pháp lý…</li>
+          <li><code>[ARTICLE]</code> điều 258 BLDS…</li>
+        </ul>
+      </div>
+    </div>
+    <div class="arrow-down">↓</div>
+
+    <!-- Step B4 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-icon">🗺️</div>
+        <div class="step-meta">
+          <div class="step-number">Step B-4</div>
+          <div class="step-name">Query Router → CategoryAwareRetriever</div>
+          <div class="step-tech">
+            <span class="tag">RagRouting</span>
+            <span class="tag">CategoryAwareContentRetriever</span>
+            <span class="tag">MetadataFilter</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-desc">
+        <ul>
+          <li>Router phân loại query theo prefix → route đến đúng retriever</li>
+          <li>Mỗi retriever strip prefix → text sạch để embed</li>
+          <li>Filter <code>category == "facts"</code> trong ChromaDB</li>
+          <li>ONNX embed clean text → cosine similarity search</li>
+          <li>Trả về top-K <code>Content</code> cho mỗi category</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       CENTER JOIN — BOTTOM SCORING PIPELINE
+  ══════════════════════════════════════════════════ -->
+  <div class="center-join">
+    <div class="join-arrow">↓</div>
+    <div class="join-label">⬛ Tổng hợp kết quả từ tất cả categories → Scoring Pipeline</div>
+    <div class="join-arrow">↓</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       BOTTOM ROW — SCORING + RERANKING + RESULT
+  ══════════════════════════════════════════════════ -->
+  <div class="horizontal-flow">
+
+    <div class="hf-step">
+      <div class="step scoring">
+        <div class="step-header">
+          <div class="step-icon">⚗️</div>
+          <div class="step-meta">
+            <div class="step-number">Step C-1</div>
+            <div class="step-name">Reciprocal Rank Fusion (RRF)</div>
+            <div class="step-tech">
+              <span class="tag">ReciprocalRankFuserGlobal</span>
+              <span class="tag">k=60</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-desc">
+          <ul>
+            <li>Gộp kết quả từ 5 category-retriever</li>
+            <li>Tính RRF score: <code>1/(k + rank)</code> theo <code>fileName</code></li>
+            <li>Group theo file bản án → <code>ContentWrapper</code></li>
+            <li>Sắp xếp sơ bộ theo RRF score tổng hợp</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="hf-arrow">→</div>
+
+    <div class="hf-step">
+      <div class="step scoring">
+        <div class="step-header">
+          <div class="step-icon">🎯</div>
+          <div class="step-meta">
+            <div class="step-number">Step C-2</div>
+            <div class="step-name">Cross-Encoder Re-Ranking</div>
+            <div class="step-tech">
+              <span class="tag">ReRankingContentAggregatorCustom</span>
+              <span class="tag">ScoringModel</span>
+              <span class="tag">Async / ThreadPool</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-desc">
+          <ul>
+            <li>Rewrite query theo category với prefix ngữ nghĩa</li>
+            <li>Với mỗi segment, dùng <strong>Cross-Encoder</strong> tính relevance score</li>
+            <li>Cộng dồn score → <code>overallScore</code> của bản án</li>
+            <li>Chạy song song trên ThreadPool (CPU-bound)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="hf-arrow">→</div>
+
+    <div class="hf-step">
+      <div class="step result">
+        <div class="step-header">
+          <div class="step-icon">🏆</div>
+          <div class="step-meta">
+            <div class="step-number">Step C-3</div>
+            <div class="step-name">Xếp hạng & Trả kết quả</div>
+            <div class="step-tech">
+              <span class="tag">ContentWrapper[]</span>
+              <span class="tag">top-N bản án</span>
+              <span class="tag">SearchController</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-desc">
+          <ul>
+            <li>Sort: <strong>RRF score</strong> giảm dần → <strong>overallScore</strong> giảm dần</li>
+            <li>Giới hạn <code>maxResults</code> (mặc định 50)</li>
+            <li>Trả về danh sách bản án tương tự nhất kèm metadata: tên file, tòa án, điểm số, nội dung tóm tắt</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#3b82f6;"></div>
+      Phase A — Ingestion (Offline)
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#10b981;"></div>
+      Phase B — Query Processing (Online)
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#f59e0b;"></div>
+      Phase C — Scoring &amp; Re-Ranking
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#a855f7;"></div>
+      Kết quả cuối cùng
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<!-- ═══════════════════════════════════════════════════════
+     DETAIL FLOW TABLE
+═══════════════════════════════════════════════════════ -->
+<div style="max-width:1300px;margin:60px auto 0;padding:0 20px 60px;">
+  <h2 style="font-size:1.1rem;color:#94a3b8;margin-bottom:20px;letter-spacing:.5px;">📋 Bảng chi tiết các bước xử lý</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+    <thead>
+      <tr style="background:#1e2330;color:#94a3b8;text-transform:uppercase;font-size:.68rem;letter-spacing:1px;">
+        <th style="padding:10px 14px;text-align:left;border-bottom:1px solid #2d3748;">Bước</th>
+        <th style="padding:10px 14px;text-align:left;border-bottom:1px solid #2d3748;">Class / Bean</th>
+        <th style="padding:10px 14px;text-align:left;border-bottom:1px solid #2d3748;">Input</th>
+        <th style="padding:10px 14px;text-align:left;border-bottom:1px solid #2d3748;">Output</th>
+        <th style="padding:10px 14px;text-align:left;border-bottom:1px solid #2d3748;">Công nghệ</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #1e2330;">
+        <td style="padding:10px 14px;color:#60a5fa;font-weight:700;">A-1 Scan PDF</td>
+        <td style="padding:10px 14px;color:#e2e8f0;"><code>ScanPdfFileConfig</code></td>
+        <td style="padding:10px 14px;color:#94a3b8;">Thư mục PDF</td>
+        <td style="padding:10px 14px;color:#94a3b8;">BATCH_JOB_FILES (PENDING)</td>
+        <td style="padding:10px 14px;color:#64748b;">Spring Batch, ApachePdfBox</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2330;background:#151b29;">
+        <td style="padding:10px 14px;color:#60a5fa;font-weight:700;">A-2 Extract (LLM)</td>
+        <td style="padding:10px 14px;color:#e2e8f0;"><code>SummarizingJobConfig</code><br/><code>SummaryAssistant</code></td>
+        <td style="padding:10px 14px;color:#94a3b8;">TXT content của bản án</td>
+        <td style="padding:10px 14px;color:#94a3b8;">JSON chunk: summary, causeOfAction, facts, legalRelations, articles</td>
+        <td style="padding:10px 14px;color:#64748b;">Gemini Batch / ChatModel, LangChain4j AiServices</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2330;">
+        <td style="padding:10px 14px;color:#60a5fa;font-weight:700;">A-3 Embed & Store</td>
+        <td style="padding:10px 14px;color:#e2e8f0;"><code>JudgmentConfigJob</code><br/><code>addVectorDB</code></td>
+        <td style="padding:10px 14px;color:#94a3b8;">TextSegment + metadata(category, fileName)</td>
+        <td style="padding:10px 14px;color:#94a3b8;">ChromaDB vectors, DOCUMENT_CHUNKS</td>
+        <td style="padding:10px 14px;color:#64748b;">ONNX Embedding, ChromaDB, EmbeddingStore</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2330;background:#151b29;">
+        <td style="padding:10px 14px;color:#34d399;font-weight:700;">B-1 Nhận hồ sơ</td>
+        <td style="padding:10px 14px;color:#e2e8f0;"><code>ExtractContentController</code></td>
+        <td style="padding:10px 14px;color:#94a3b8;">Raw text hồ sơ vụ việc</td>
+        <td style="padding:10px 14px;color:#94a3b8;">Request đến ExtractContentService</td>
+        <td style="padding:10px 14px;color:#64748b;">Spring MVC REST</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2330;">
+        <td style="padding:10px 14px;color:#34d399;font-weight:700;">B-2 Extract (LLM)</td>
+        <td style="padding:10px 14px;color:#e2e8f0;"><code>ExtractContentServiceImpl</code><br/><code>ExtractAssistant</code></td>
+        <td style="padding:10px 14px;color:#94a3b8;">Nội dung hồ sơ</td>
+        <td style="padding:10px 14px;color:#94a3b8;">ExtractResponeDTO (5 yếu tố pháp lý)</td>
+        <td style="padding:10px 14px;color:#64748b;">ChatModel RAG, PromptTemplate DB</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2330;background:#151b29;">
+        <td style="padding:10px 14px;color:#34d399;font-weight:700;">B-3 Transform</td>
+        <td style="padding:10px 14px;color:#e2e8f0;"><code>RagQueryTransformer</code></td>
+        <td style="padding:10px 14px;color:#94a3b8;">5 yếu tố pháp lý</td>
+        <td style="padding:10px 14px;color:#94a3b8;">Tagged queries: [SUMMARY]…, [FACTS]…</td>
+        <td style="padding:10px 14px;color:#64748b;">LangChain4j QueryTransformer</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2330;">
+        <td style="padding:10px 14px;color:#34d399;font-weight:700;">B-4 Route & Retrieve</td>
+        <td style="padding:10px 14px;color:#e2e8f0;"><code>RagRouting</code><br/><code>CategoryAwareContentRetriever</code></td>
+        <td style="padding:10px 14px;color:#94a3b8;">Tagged queries</td>
+        <td style="padding:10px 14px;color:#94a3b8;">Map&lt;Query, List&lt;Content&gt;&gt; (top-K mỗi category)</td>
+        <td style="padding:10px 14px;color:#64748b;">ONNX Embed, ChromaDB filter, EmbeddingStoreRetriever</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2330;background:#151b29;">
+        <td style="padding:10px 14px;color:#fbbf24;font-weight:700;">C-1 RRF Fusion</td>
+        <td style="padding:10px 14px;color:#e2e8f0;"><code>ReciprocalRankFuserGlobal</code></td>
+        <td style="padding:10px 14px;color:#94a3b8;">Multi-list Content từ 5 category</td>
+        <td style="padding:10px 14px;color:#94a3b8;">ContentWrapper[] sorted by RRF score</td>
+        <td style="padding:10px 14px;color:#64748b;">RRF algorithm (k=60)</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2330;">
+        <td style="padding:10px 14px;color:#fbbf24;font-weight:700;">C-2 Re-Ranking</td>
+        <td style="padding:10px 14px;color:#e2e8f0;"><code>ReRankingContentAggregatorCustom</code></td>
+        <td style="padding:10px 14px;color:#94a3b8;">ContentWrapper[] + rewritten queries</td>
+        <td style="padding:10px 14px;color:#94a3b8;">ContentWrapper[] với overallScore</td>
+        <td style="padding:10px 14px;color:#64748b;">Cross-Encoder ScoringModel, ThreadPoolExecutor</td>
+      </tr>
+      <tr style="border-bottom:1px solid #1e2330;background:#151b29;">
+        <td style="padding:10px 14px;color:#c084fc;font-weight:700;">C-3 Kết quả</td>
+        <td style="padding:10px 14px;color:#e2e8f0;"><code>SearchController</code><br/><code>RagRetrievalServiceImpl</code></td>
+        <td style="padding:10px 14px;color:#94a3b8;">Sorted ContentWrapper[]</td>
+        <td style="padding:10px 14px;color:#94a3b8;">Top-N bản án tương tự nhất</td>
+        <td style="padding:10px 14px;color:#64748b;">Sort: RRF desc → overallScore desc, limit maxResults</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     RAG PIPELINE CHECKLIST
+═══════════════════════════════════════════════════════ -->
+<style>
+  /* ─── Checklist section ─── */
+  .checklist-section {
+    max-width: 1300px;
+    margin: 60px auto 0;
+    padding: 0 20px 80px;
+  }
+  .checklist-section-title {
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #64748b;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .checklist-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #2d3748;
+  }
+
+  /* Summary bar */
+  .cl-summary {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+  }
+  .cl-summary-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: .82rem;
+    font-weight: 700;
+  }
+  .cl-summary-badge.present {
+    background: #0d2e1e;
+    border: 1px solid #065f46;
+    color: #34d399;
+  }
+  .cl-summary-badge.missing {
+    background: #1f1215;
+    border: 1px solid #7f1d1d;
+    color: #f87171;
+  }
+  .cl-summary-badge.total {
+    background: #1a1f35;
+    border: 1px solid #334155;
+    color: #94a3b8;
+  }
+  .cl-summary-badge .cl-num {
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* Group grid */
+  .cl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
+    gap: 24px;
+  }
+
+  /* Group card */
+  .cl-group {
+    background: #131926;
+    border: 1px solid #1e2d45;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .cl-group-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    background: #0f1625;
+    border-bottom: 1px solid #1e2d45;
+  }
+  .cl-group-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .cl-group-name {
+    font-size: .82rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    flex: 1;
+  }
+  .cl-group-count {
+    font-size: .68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: #1e2d45;
+    color: #64748b;
+    letter-spacing: .3px;
+  }
+
+  /* Row items */
+  .cl-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 18px;
+    border-bottom: 1px solid #0f1625;
+    transition: background .15s;
+  }
+  .cl-row:last-child { border-bottom: none; }
+  .cl-row:hover { background: #161f32; }
+
+  /* Status pill */
+  .cl-status {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .75rem;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .cl-status.yes { background: #0d2e1e; color: #34d399; }
+  .cl-status.no  { background: #1f1215; color: #f87171; }
+
+  .cl-content { flex: 1; }
+  .cl-label {
+    font-size: .82rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    line-height: 1.4;
+  }
+  .cl-detail {
+    margin-top: 3px;
+    font-size: .73rem;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .cl-type {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: .65rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    letter-spacing: .3px;
+  }
+  .cl-type.blue   { background: #1d3461; color: #93c5fd; }
+  .cl-type.green  { background: #1c3a2e; color: #6ee7b7; }
+  .cl-type.amber  { background: #2d2008; color: #fde68a; }
+  .cl-type.purple { background: #2d1b4e; color: #d8b4fe; }
+  .cl-type.slate  { background: #1e293b; color: #94a3b8; }
+
+  @media (max-width: 900px) {
+    .cl-grid { grid-template-columns: 1fr; }
+    .cl-summary { flex-direction: column; }
+  }
+</style>
+
+<div class="checklist-section">
+  <div class="checklist-section-title">🗒️ RAG Pipeline Checklist — Kiểm tra hạng mục kỹ thuật</div>
+
+  <!-- Summary bar -->
+  <div class="cl-summary">
+    <div class="cl-summary-badge present"><span class="cl-num">27</span> hạng mục đã có</div>
+    <div class="cl-summary-badge missing"><span class="cl-num">7</span> chưa có</div>
+    <div class="cl-summary-badge total"><span class="cl-num">34</span> tổng hạng mục</div>
+  </div>
+
+  <div class="cl-grid">
+
+    <!-- 1. Document Loading -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">📄</span>
+        <span class="cl-group-name">1. Document Loading / Ingestion</span>
+        <span class="cl-group-count">3/3</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Document Loader</div>
+          <div class="cl-detail"><code>FileSystemDocumentLoader</code> — đọc PDF từ thư mục cấu hình</div>
+          <span class="cl-type blue">LangChain4j</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Document Parser</div>
+          <div class="cl-detail"><code>ApachePdfBoxDocumentParser</code> — parse PDF → text</div>
+          <span class="cl-type blue">ApachePdfBox</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Batch Pipeline</div>
+          <div class="cl-detail"><code>scanPdfFileJob</code>, <code>summarizingJob</code>, <code>judgmentJob</code></div>
+          <span class="cl-type blue">Spring Batch</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Chunking -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">✂️</span>
+        <span class="cl-group-name">2. Chunking / Document Splitting</span>
+        <span class="cl-group-count">3/3</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Recursive Chunking</div>
+          <div class="cl-detail"><code>DocumentSplitters.recursive(800, 100)</code> — 800 tokens, overlap 100</div>
+          <span class="cl-type green">Recursive</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Structure-aware Chunking</div>
+          <div class="cl-detail">Tách theo section pháp lý (NỘI DUNG VỤ ÁN, NHẬN ĐỊNH, QUYẾT ĐỊNH) rồi recursive split</div>
+          <span class="cl-type green">Structure-aware</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Text Normalization</div>
+          <div class="cl-detail"><code>NormalizeForPdfFileUtil.normalizeForChunking()</code> trước khi chunk</div>
+          <span class="cl-type slate">Pre-processing</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Metadata -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">🏷️</span>
+        <span class="cl-group-name">3. Metadata Enrichment</span>
+        <span class="cl-group-count">2/2</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Category Metadata Tagging</div>
+          <div class="cl-detail">Mỗi chunk gắn tag: <code>summary</code>, <code>facts</code>, <code>legal</code>, <code>article</code>, <code>cause</code></div>
+          <span class="cl-type amber">CategoryEnum</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Section Label</div>
+          <div class="cl-detail"><code>sectionLabel</code> metadata gắn theo section khi dùng structure strategy</div>
+          <span class="cl-type slate">Structure strategy</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Summarization -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">📝</span>
+        <span class="cl-group-name">4. Document Summarization</span>
+        <span class="cl-group-count">2/2</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">LLM Summarization</div>
+          <div class="cl-detail"><code>SummarizingJobConfig</code> + <code>GoogleAiGeminiChatModel</code> — trích xuất 5 yếu tố pháp lý</div>
+          <span class="cl-type green">LLM Summarization</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Batch Summarization</div>
+          <div class="cl-detail"><code>GoogleAiGeminiBatchChatModel</code> — async batch call</div>
+          <span class="cl-type green">Gemini Batch API</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Embedding -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">🔢</span>
+        <span class="cl-group-name">5. Embedding</span>
+        <span class="cl-group-count">2/2</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Local ONNX Embedding Model</div>
+          <div class="cl-detail"><code>OnnxEmbeddingModel</code> — <code>PoolingMode.MEAN</code>, load từ <code>model.onnx</code> + <code>tokenizer.json</code></div>
+          <span class="cl-type blue">ONNX · Local</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Fallback: N-gram Hashing Embedding</div>
+          <div class="cl-detail"><code>EmbeddingService</code> — deterministic, 384 dims, không cần ML model</div>
+          <span class="cl-type slate">N-gram Hashing</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Vector Store -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">🗄️</span>
+        <span class="cl-group-name">6. Vector Store</span>
+        <span class="cl-group-count">2/2</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">ChromaDB</div>
+          <div class="cl-detail">Remote server — cấu hình <code>tenant</code>, <code>database</code>, <code>collection</code>, <code>api-key</code></div>
+          <span class="cl-type blue">ChromaDB · Remote</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Metadata Filtering</div>
+          <div class="cl-detail"><code>MetadataFilterBuilder.metadataKey("category")</code> khi query</div>
+          <span class="cl-type blue">MetadataFilter</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Query Transformation -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">🔍</span>
+        <span class="cl-group-name">7. Query Transformation</span>
+        <span class="cl-group-count">1/3</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Multi-query Decomposition</div>
+          <div class="cl-detail"><code>RagQueryTransformer</code> — tách 1 request → nhiều tagged queries: <code>[SUMMARY]</code>, <code>[CAUSE]</code>, <code>[FACTS]</code>, <code>[LEGAL]</code>, <code>[ARTICLE]</code></div>
+          <span class="cl-type green">Multi-query</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status no">✗</div>
+        <div class="cl-content">
+          <div class="cl-label">Hypothetical Document Embedding (HyDE)</div>
+          <div class="cl-detail">Chưa triển khai</div>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status no">✗</div>
+        <div class="cl-content">
+          <div class="cl-label">Step-back Prompting</div>
+          <div class="cl-detail">Chưa triển khai</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Query Routing -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">🚦</span>
+        <span class="cl-group-name">8. Query Routing</span>
+        <span class="cl-group-count">1/1</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Rule-based Routing by Category Prefix</div>
+          <div class="cl-detail"><code>RagRouting</code> — nhận tag <code>[CATEGORY]</code>, route đến <code>CategoryAwareContentRetriever</code> tương ứng</div>
+          <span class="cl-type amber">Rule-based Router</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. Retrieval -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">🎯</span>
+        <span class="cl-group-name">9. Retrieval</span>
+        <span class="cl-group-count">2/4</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Vector Similarity Search</div>
+          <div class="cl-detail"><code>EmbeddingStoreContentRetriever</code> — <code>minScore</code> + <code>maxResults</code> configurable</div>
+          <span class="cl-type blue">Cosine Similarity</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Category-aware Retrieval</div>
+          <div class="cl-detail"><code>CategoryAwareContentRetriever</code> — strip prefix, filter <code>category</code> metadata</div>
+          <span class="cl-type blue">Category-aware</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status no">✗</div>
+        <div class="cl-content">
+          <div class="cl-label">Keyword / BM25 / Hybrid Search</div>
+          <div class="cl-detail">Chưa triển khai</div>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status no">✗</div>
+        <div class="cl-content">
+          <div class="cl-label">Graph RAG / Multi-hop Retrieval</div>
+          <div class="cl-detail">Chưa triển khai</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. Fusion -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">🔀</span>
+        <span class="cl-group-name">10. Result Fusion</span>
+        <span class="cl-group-count">1/1</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Reciprocal Rank Fusion (RRF)</div>
+          <div class="cl-detail"><code>ReciprocalRankFuserGlobal</code> — fuse kết quả từ nhiều queries, <code>k=60</code></div>
+          <span class="cl-type amber">RRF · k=60</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11. Re-ranking -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">📊</span>
+        <span class="cl-group-name">11. Re-ranking / Scoring</span>
+        <span class="cl-group-count">4/4</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Local ONNX Cross-encoder Re-ranker</div>
+          <div class="cl-detail"><code>OnnxScoringModel</code> — load từ <code>model_quantized.onnx</code></div>
+          <span class="cl-type amber">Cross-encoder · ONNX</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Full Re-ranking Aggregator</div>
+          <div class="cl-detail"><code>ReRankingContentAggregatorCustom</code> — RRF + cross-encoder + category-specific prompt rewrite</div>
+          <span class="cl-type amber">Full pipeline</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Default Aggregator (no cross-encoder)</div>
+          <div class="cl-detail"><code>ReRankingContentDefaultCustom</code> — RRF + vector score, không cần cross-encoder</div>
+          <span class="cl-type slate">Default / Lightweight</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Toggle Re-ranker tại Runtime</div>
+          <div class="cl-detail"><code>ContentAggregatorFactory</code> — bật/tắt qua setting <code>improveAccuracy</code></div>
+          <span class="cl-type slate">Runtime switch</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. Context Injection -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">💉</span>
+        <span class="cl-group-name">12. Context Injection (Prompt Augmentation)</span>
+        <span class="cl-group-count">2/2</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Custom PromptTemplate Injector</div>
+          <div class="cl-detail"><code>CustomInjector</code> — template <code>{{userMessage}} + {{contents}}</code> inject vào UserMessage</div>
+          <span class="cl-type purple">Custom injector</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Dynamic Prompt Template (DB-driven)</div>
+          <div class="cl-detail">Lưu trong <code>PROMPT_TEMPLATES</code> table, load tại runtime</div>
+          <span class="cl-type purple">DB-driven</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13. LLM Generation -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">🤖</span>
+        <span class="cl-group-name">13. LLM Generation</span>
+        <span class="cl-group-count">4/4</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">OpenAI-compatible LLM</div>
+          <div class="cl-detail"><code>OpenAiChatModel</code> — configurable base URL, hỗ trợ local LLM</div>
+          <span class="cl-type green">OpenAI-compatible</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Google Gemini (sync)</div>
+          <div class="cl-detail"><code>GoogleAiGeminiChatModel</code></div>
+          <span class="cl-type green">Gemini</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Google Gemini Batch API</div>
+          <div class="cl-detail"><code>GoogleAiGeminiBatchChatModel</code> — async batch summarization</div>
+          <span class="cl-type green">Gemini Batch</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Structured Output (JSON Schema)</div>
+          <div class="cl-detail">JSON schema response format trên cả OpenAI và Gemini</div>
+          <span class="cl-type slate">Structured output</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 14. Chat Memory -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">💬</span>
+        <span class="cl-group-name">14. Chat Memory</span>
+        <span class="cl-group-count">1/2</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Message Window Memory</div>
+          <div class="cl-detail"><code>MessageWindowChatMemory.withMaxMessages(10)</code> trong <code>AiServicesConfig</code></div>
+          <span class="cl-type purple">Window · 10 msgs</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status no">✗</div>
+        <div class="cl-content">
+          <div class="cl-label">Token Window Memory</div>
+          <div class="cl-detail">Chưa triển khai</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15. Streaming -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">📡</span>
+        <span class="cl-group-name">15. Streaming / Output Delivery</span>
+        <span class="cl-group-count">1/1</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">WebSocket Streaming</div>
+          <div class="cl-detail"><code>SimpMessagingTemplate</code> — push kết quả qua <code>/topic/chat/{sessionId}</code></div>
+          <span class="cl-type purple">WebSocket · STOMP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 16. Additional Enrichment -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">🔁</span>
+        <span class="cl-group-name">16. Additional Data Enrichment</span>
+        <span class="cl-group-count">1/1</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Post-retrieval Context Enrichment</div>
+          <div class="cl-detail"><code>AdditionalDataRagImpl</code> — sau khi retrieve file name, truy vấn thêm raw summary từ <code>SUMMARY_FILES</code>, <code>DOCUMENT_CHUNKS</code></div>
+          <span class="cl-type amber">Post-retrieval</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 17. Observability -->
+    <div class="cl-group">
+      <div class="cl-group-header">
+        <span class="cl-group-icon">⚙️</span>
+        <span class="cl-group-name">17. Observability / Settings</span>
+        <span class="cl-group-count">1/4</span>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status yes">✓</div>
+        <div class="cl-content">
+          <div class="cl-label">Runtime Settings API</div>
+          <div class="cl-detail"><code>SettingService</code> + <code>SettingController</code> — cấu hình <code>thresholdVectordb</code>, <code>rescoringMinscore</code>, <code>improveAccuracy</code></div>
+          <span class="cl-type slate">Runtime config</span>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status no">✗</div>
+        <div class="cl-content">
+          <div class="cl-label">Evaluation / RAG Metrics</div>
+          <div class="cl-detail">Chưa triển khai (e.g. RAGAS, faithfulness, answer relevancy)</div>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status no">✗</div>
+        <div class="cl-content">
+          <div class="cl-label">Caching Layer</div>
+          <div class="cl-detail">Chưa triển khai (e.g. embedding cache, query result cache)</div>
+        </div>
+      </div>
+      <div class="cl-row">
+        <div class="cl-status no">✗</div>
+        <div class="cl-content">
+          <div class="cl-label">Guardrails / Safety</div>
+          <div class="cl-detail">Chưa triển khai (e.g. output validation, PII detection)</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /cl-grid -->
+</div><!-- /checklist-section -->
+
+<!-- ═══════════════════════════════════════════════════════
+     RAG PIPELINE TIMELINE
+═══════════════════════════════════════════════════════ -->
+<style>
+  /* ─── Timeline wrapper ─── */
+  .tl-section {
+    max-width: 860px;
+    margin: 80px auto 0;
+    padding: 0 20px 100px;
+  }
+  .tl-section-title {
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #64748b;
+    margin-bottom: 52px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tl-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #2d3748;
+  }
+
+  /* Vertical track */
+  .tl-track {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* The continuous left spine */
+  .tl-track::before {
+    content: '';
+    position: absolute;
+    left: 26px;
+    top: 26px;
+    bottom: 26px;
+    width: 2px;
+    background: linear-gradient(180deg, #1e40af 0%, #0e7490 30%, #065f46 60%, #4c1d95 100%);
+    border-radius: 2px;
+    z-index: 0;
+  }
+
+  /* ─── Single timeline item ─── */
+  .tl-item {
+    position: relative;
+    display: flex;
+    gap: 24px;
+    padding-bottom: 0;
+  }
+
+  /* Left: circle dot */
+  .tl-dot-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 54px;
+    z-index: 1;
+  }
+  .tl-dot {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    border: 3px solid transparent;
+    box-shadow: 0 0 0 4px #0f1117;
+    position: relative;
+    z-index: 2;
+  }
+  .tl-dot.present {
+    background: #0d2e1e;
+    border-color: #065f46;
+  }
+  .tl-dot.missing {
+    background: #1f1215;
+    border-color: #7f1d1d;
+    opacity: .65;
+  }
+
+  /* Arrow connector between items */
+  .tl-arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 54px;
+    height: 36px;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+  .tl-arrow svg {
+    color: #334155;
+  }
+
+  /* Right: card */
+  .tl-card {
+    flex: 1;
+    background: #131926;
+    border: 1px solid #1e2d45;
+    border-radius: 16px;
+    padding: 20px 24px 20px;
+    margin-bottom: 0;
+    position: relative;
+    top: 0;
+    /* shift card to vertically align with dot centre */
+  }
+
+  /* Spacer for arrow row */
+  .tl-arrow-spacer {
+    flex: 1;
+    /* no card needed */
+  }
+
+  /* Card nib pointing left */
+  .tl-card::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 22px;
+    width: 14px;
+    height: 14px;
+    background: #131926;
+    border-left: 1px solid #1e2d45;
+    border-bottom: 1px solid #1e2d45;
+    transform: rotate(45deg);
+    border-radius: 2px;
+  }
+
+  /* Item step number */
+  .tl-step {
+    font-size: .65rem;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  /* Item title — large and prominent */
+  .tl-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    letter-spacing: .2px;
+    line-height: 1.3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Present / missing badge inline with title */
+  .tl-status-badge {
+    font-size: .65rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    letter-spacing: .3px;
+    flex-shrink: 0;
+  }
+  .tl-status-badge.yes {
+    background: #0d2e1e;
+    color: #34d399;
+    border: 1px solid #065f46;
+  }
+  .tl-status-badge.no {
+    background: #1f1215;
+    color: #f87171;
+    border: 1px solid #7f1d1d;
+  }
+
+  /* Subtitle / tech description */
+  .tl-sub {
+    margin-top: 8px;
+    font-size: .8rem;
+    color: #64748b;
+    line-height: 1.55;
+  }
+
+  /* Sub-items list */
+  .tl-items-list {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tl-it {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #0f1625;
+    border-radius: 10px;
+    border: 1px solid #1e2d45;
+  }
+  .tl-it-icon {
+    font-size: .85rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .tl-it-body { flex: 1; }
+  .tl-it-name {
+    font-size: .82rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    line-height: 1.3;
+  }
+  .tl-it-desc {
+    margin-top: 3px;
+    font-size: .72rem;
+    color: #475569;
+    line-height: 1.4;
+  }
+  .tl-it-type {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: .62rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    letter-spacing: .3px;
+  }
+  .tl-it-type.blue   { background: #1d3461; color: #93c5fd; }
+  .tl-it-type.green  { background: #1c3a2e; color: #6ee7b7; }
+  .tl-it-type.amber  { background: #2d2008; color: #fde68a; }
+  .tl-it-type.purple { background: #2d1b4e; color: #d8b4fe; }
+  .tl-it-type.slate  { background: #1e293b; color: #94a3b8; }
+  .tl-it-type.red    { background: #2d0a0a; color: #fca5a5; }
+
+  /* Colour accents on card left border per phase */
+  .tl-card.clr-blue   { border-left: 3px solid #3b82f6; }
+  .tl-card.clr-cyan   { border-left: 3px solid #06b6d4; }
+  .tl-card.clr-green  { border-left: 3px solid #10b981; }
+  .tl-card.clr-amber  { border-left: 3px solid #f59e0b; }
+  .tl-card.clr-purple { border-left: 3px solid #a855f7; }
+  .tl-card.clr-rose   { border-left: 3px solid #f43f5e; }
+  .tl-card.clr-slate  { border-left: 3px solid #64748b; }
+
+  @media (max-width: 680px) {
+    .tl-track::before { left: 20px; }
+    .tl-dot-col, .tl-dot { width: 40px; height: 40px; font-size: 1rem; }
+    .tl-arrow { width: 40px; }
+    .tl-title { font-size: .92rem; }
+  }
+</style>
+
+<div class="tl-section">
+  <div class="tl-section-title">⏱️ RAG Pipeline — Timeline View</div>
+
+  <div class="tl-track">
+
+    <!-- ① Document Loading -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">📄</div>
+      </div>
+      <div class="tl-card clr-blue">
+        <div class="tl-step">Bước 01</div>
+        <div class="tl-title">
+          Document Loading &amp; Ingestion
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Đọc tài liệu PDF từ file system, parse nội dung, khởi chạy qua Spring Batch jobs.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Document Loader</div>
+              <div class="tl-it-desc"><code>FileSystemDocumentLoader</code> — đọc PDF theo thư mục cấu hình</div>
+              <span class="tl-it-type blue">LangChain4j</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Document Parser</div>
+              <div class="tl-it-desc"><code>ApachePdfBoxDocumentParser</code> — parse PDF → text</div>
+              <span class="tl-it-type blue">ApachePdfBox</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Batch Pipeline</div>
+              <div class="tl-it-desc"><code>scanPdfFileJob</code> · <code>summarizingJob</code> · <code>judgmentJob</code></div>
+              <span class="tl-it-type blue">Spring Batch</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ② Chunking -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">✂️</div>
+      </div>
+      <div class="tl-card clr-cyan">
+        <div class="tl-step">Bước 02</div>
+        <div class="tl-title">
+          Chunking / Document Splitting
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Chia tài liệu thành các đoạn nhỏ (chunks) phù hợp với ngữ cảnh pháp lý.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Recursive Chunking</div>
+              <div class="tl-it-desc"><code>DocumentSplitters.recursive(800, 100)</code> — 800 tokens, overlap 100</div>
+              <span class="tl-it-type green">Recursive</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Structure-aware Chunking</div>
+              <div class="tl-it-desc">Tách theo section pháp lý (NỘI DUNG VỤ ÁN, NHẬN ĐỊNH, QUYẾT ĐỊNH) rồi recursive split</div>
+              <span class="tl-it-type green">Structure-aware</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Text Normalization</div>
+              <div class="tl-it-desc"><code>NormalizeForPdfFileUtil.normalizeForChunking()</code> trước khi chunk</div>
+              <span class="tl-it-type slate">Pre-processing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ③ Metadata Enrichment -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">🏷️</div>
+      </div>
+      <div class="tl-card clr-cyan">
+        <div class="tl-step">Bước 03</div>
+        <div class="tl-title">
+          Metadata Enrichment
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Gắn nhãn danh mục pháp lý cho từng chunk — dùng để filter và route sau này.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Category Metadata Tagging</div>
+              <div class="tl-it-desc">Tag: <code>summary</code> · <code>facts</code> · <code>legal</code> · <code>article</code> · <code>cause</code></div>
+              <span class="tl-it-type amber">CategoryEnum</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Section Label</div>
+              <div class="tl-it-desc"><code>sectionLabel</code> metadata gắn theo section (structure strategy)</div>
+              <span class="tl-it-type slate">Structure strategy</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ④ Document Summarization -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">📝</div>
+      </div>
+      <div class="tl-card clr-green">
+        <div class="tl-step">Bước 04</div>
+        <div class="tl-title">
+          Document Summarization
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Dùng LLM trích xuất 5 yếu tố pháp lý từ mỗi tài liệu trước khi embed.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">LLM Summarization</div>
+              <div class="tl-it-desc"><code>SummarizingJobConfig</code> + <code>GoogleAiGeminiChatModel</code></div>
+              <span class="tl-it-type green">LLM Summarization</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Batch Summarization</div>
+              <div class="tl-it-desc"><code>GoogleAiGeminiBatchChatModel</code> — async batch call</div>
+              <span class="tl-it-type green">Gemini Batch API</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑤ Embedding -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">🔢</div>
+      </div>
+      <div class="tl-card clr-blue">
+        <div class="tl-step">Bước 05</div>
+        <div class="tl-title">
+          Embedding
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Chuyển text → vector số học bằng mô hình ONNX chạy local.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Local ONNX Embedding</div>
+              <div class="tl-it-desc"><code>OnnxEmbeddingModel</code> — <code>PoolingMode.MEAN</code>, <code>model.onnx</code> + <code>tokenizer.json</code></div>
+              <span class="tl-it-type blue">ONNX · Local</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Fallback: N-gram Hashing Embedding</div>
+              <div class="tl-it-desc"><code>EmbeddingService</code> — deterministic, 384 dims, không cần ML model</div>
+              <span class="tl-it-type slate">N-gram Hashing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑥ Vector Store -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">🗄️</div>
+      </div>
+      <div class="tl-card clr-blue">
+        <div class="tl-step">Bước 06</div>
+        <div class="tl-title">
+          Vector Store
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Lưu vector embeddings vào ChromaDB, hỗ trợ metadata filtering khi query.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">ChromaDB</div>
+              <div class="tl-it-desc">Remote server — cấu hình <code>tenant</code>, <code>database</code>, <code>collection</code>, <code>api-key</code></div>
+              <span class="tl-it-type blue">ChromaDB · Remote</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Metadata Filtering</div>
+              <div class="tl-it-desc"><code>MetadataFilterBuilder.metadataKey("category")</code> khi query</div>
+              <span class="tl-it-type blue">MetadataFilter</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑦ Query Transformation -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">🔍</div>
+      </div>
+      <div class="tl-card clr-amber">
+        <div class="tl-step">Bước 07</div>
+        <div class="tl-title">
+          Query Transformation
+          <span class="tl-status-badge yes">Một phần</span>
+        </div>
+        <div class="tl-sub">Biến đổi query người dùng trước khi retrieve để tăng độ phủ.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Multi-query Decomposition</div>
+              <div class="tl-it-desc"><code>RagQueryTransformer</code> — 1 request → <code>[SUMMARY]</code> · <code>[CAUSE]</code> · <code>[FACTS]</code> · <code>[LEGAL]</code> · <code>[ARTICLE]</code></div>
+              <span class="tl-it-type green">Multi-query</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">❌</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">HyDE — Hypothetical Document Embedding</div>
+              <div class="tl-it-desc">Chưa triển khai</div>
+              <span class="tl-it-type red">Thiếu</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">❌</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Step-back Prompting</div>
+              <div class="tl-it-desc">Chưa triển khai</div>
+              <span class="tl-it-type red">Thiếu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑧ Query Routing -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">🚦</div>
+      </div>
+      <div class="tl-card clr-amber">
+        <div class="tl-step">Bước 08</div>
+        <div class="tl-title">
+          Query Routing
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Điều hướng mỗi query đến retriever phù hợp dựa theo tag danh mục.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Rule-based Routing by Category Prefix</div>
+              <div class="tl-it-desc"><code>RagRouting</code> — nhận tag <code>[CATEGORY]</code>, route → <code>CategoryAwareContentRetriever</code></div>
+              <span class="tl-it-type amber">Rule-based Router</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑨ Retrieval -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">🎯</div>
+      </div>
+      <div class="tl-card clr-cyan">
+        <div class="tl-step">Bước 09</div>
+        <div class="tl-title">
+          Retrieval
+          <span class="tl-status-badge yes">Một phần</span>
+        </div>
+        <div class="tl-sub">Tìm kiếm các chunks liên quan từ vector store theo ngữ nghĩa.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Vector Similarity Search</div>
+              <div class="tl-it-desc"><code>EmbeddingStoreContentRetriever</code> — <code>minScore</code> + <code>maxResults</code> configurable</div>
+              <span class="tl-it-type blue">Cosine Similarity</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Category-aware Retrieval</div>
+              <div class="tl-it-desc"><code>CategoryAwareContentRetriever</code> — strip prefix, filter <code>category</code> metadata</div>
+              <span class="tl-it-type blue">Category-aware</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">❌</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Keyword / BM25 / Hybrid Search</div>
+              <div class="tl-it-desc">Chưa triển khai</div>
+              <span class="tl-it-type red">Thiếu</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">❌</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Graph RAG / Multi-hop Retrieval</div>
+              <div class="tl-it-desc">Chưa triển khai</div>
+              <span class="tl-it-type red">Thiếu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑩ Result Fusion -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">🔀</div>
+      </div>
+      <div class="tl-card clr-amber">
+        <div class="tl-step">Bước 10</div>
+        <div class="tl-title">
+          Result Fusion (RRF)
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Hợp nhất kết quả từ nhiều queries / nhiều retrievers thành 1 ranked list.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Reciprocal Rank Fusion</div>
+              <div class="tl-it-desc"><code>ReciprocalRankFuserGlobal</code> — fuse results, <code>k=60</code>, group by <code>fileName</code></div>
+              <span class="tl-it-type amber">RRF · k=60</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑪ Re-ranking -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">📊</div>
+      </div>
+      <div class="tl-card clr-amber">
+        <div class="tl-step">Bước 11</div>
+        <div class="tl-title">
+          Re-ranking &amp; Scoring
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Sắp xếp lại kết quả lần hai bằng cross-encoder ONNX, có thể bật/tắt tại runtime.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Local ONNX Cross-encoder Re-ranker</div>
+              <div class="tl-it-desc"><code>OnnxScoringModel</code> — <code>model_quantized.onnx</code></div>
+              <span class="tl-it-type amber">Cross-encoder · ONNX</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Full Re-ranking Aggregator</div>
+              <div class="tl-it-desc"><code>ReRankingContentAggregatorCustom</code> — RRF + cross-encoder + category prompt rewrite</div>
+              <span class="tl-it-type amber">Full pipeline</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Default Aggregator (no cross-encoder)</div>
+              <div class="tl-it-desc"><code>ReRankingContentDefaultCustom</code> — RRF + vector score only</div>
+              <span class="tl-it-type slate">Default / Lightweight</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Toggle Re-ranker tại Runtime</div>
+              <div class="tl-it-desc"><code>ContentAggregatorFactory</code> — bật/tắt qua setting <code>improveAccuracy</code></div>
+              <span class="tl-it-type slate">Runtime switch</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑫ Post-retrieval Enrichment -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">🔁</div>
+      </div>
+      <div class="tl-card clr-green">
+        <div class="tl-step">Bước 12</div>
+        <div class="tl-title">
+          Post-retrieval Context Enrichment
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Sau khi biết tên file liên quan, truy vấn thêm full summary và chunks từ DB.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">AdditionalDataRagImpl</div>
+              <div class="tl-it-desc">Lấy thêm raw summary từ <code>SUMMARY_FILES</code> · <code>DOCUMENT_CHUNKS</code></div>
+              <span class="tl-it-type amber">Post-retrieval</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑬ Context Injection -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">💉</div>
+      </div>
+      <div class="tl-card clr-purple">
+        <div class="tl-step">Bước 13</div>
+        <div class="tl-title">
+          Context Injection (Prompt Augmentation)
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Nhồi nội dung retrieved vào prompt người dùng trước khi gửi tới LLM.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Custom PromptTemplate Injector</div>
+              <div class="tl-it-desc"><code>CustomInjector</code> — template <code>{{userMessage}} + {{contents}}</code></div>
+              <span class="tl-it-type purple">Custom injector</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Dynamic Prompt Template (DB-driven)</div>
+              <div class="tl-it-desc">Lưu trong <code>PROMPT_TEMPLATES</code>, load tại runtime</div>
+              <span class="tl-it-type purple">DB-driven</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑭ LLM Generation -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">🤖</div>
+      </div>
+      <div class="tl-card clr-green">
+        <div class="tl-step">Bước 14</div>
+        <div class="tl-title">
+          LLM Generation
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">LLM sinh câu trả lời / phân tích dựa trên context đã inject.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">OpenAI-compatible LLM</div>
+              <div class="tl-it-desc"><code>OpenAiChatModel</code> — configurable base URL, hỗ trợ local LLM</div>
+              <span class="tl-it-type green">OpenAI-compatible</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Google Gemini (sync + batch)</div>
+              <div class="tl-it-desc"><code>GoogleAiGeminiChatModel</code> · <code>GoogleAiGeminiBatchChatModel</code></div>
+              <span class="tl-it-type green">Gemini</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Structured Output (JSON Schema)</div>
+              <div class="tl-it-desc">JSON schema response trên cả OpenAI và Gemini</div>
+              <span class="tl-it-type slate">Structured output</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑮ Chat Memory -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">💬</div>
+      </div>
+      <div class="tl-card clr-purple">
+        <div class="tl-step">Bước 15</div>
+        <div class="tl-title">
+          Chat Memory
+          <span class="tl-status-badge yes">Một phần</span>
+        </div>
+        <div class="tl-sub">Lưu lịch sử hội thoại để LLM có context qua nhiều lượt.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Message Window Memory</div>
+              <div class="tl-it-desc"><code>MessageWindowChatMemory.withMaxMessages(10)</code></div>
+              <span class="tl-it-type purple">Window · 10 msgs</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">❌</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Token Window Memory</div>
+              <div class="tl-it-desc">Chưa triển khai</div>
+              <span class="tl-it-type red">Thiếu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑯ Streaming -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">📡</div>
+      </div>
+      <div class="tl-card clr-purple">
+        <div class="tl-step">Bước 16</div>
+        <div class="tl-title">
+          Streaming / Output Delivery
+          <span class="tl-status-badge yes">Có</span>
+        </div>
+        <div class="tl-sub">Đẩy kết quả tới client theo thời gian thực qua WebSocket.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">WebSocket Streaming</div>
+              <div class="tl-it-desc"><code>SimpMessagingTemplate</code> — push qua <code>/topic/chat/{sessionId}</code></div>
+              <span class="tl-it-type purple">WebSocket · STOMP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- arrow -->
+    <div class="tl-item">
+      <div class="tl-dot-col"><div class="tl-arrow"><svg width="14" height="36" viewBox="0 0 14 36" fill="none"><line x1="7" y1="0" x2="7" y2="28" stroke="currentColor" stroke-width="2"/><polyline points="2,22 7,30 12,22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="tl-arrow-spacer"></div>
+    </div>
+
+    <!-- ⑰ Observability / Settings -->
+    <div class="tl-item">
+      <div class="tl-dot-col">
+        <div class="tl-dot present">⚙️</div>
+      </div>
+      <div class="tl-card clr-slate">
+        <div class="tl-step">Bước 17</div>
+        <div class="tl-title">
+          Observability &amp; Settings
+          <span class="tl-status-badge yes">Một phần</span>
+        </div>
+        <div class="tl-sub">Cấu hình, đánh giá và bảo vệ hệ thống RAG khi vận hành.</div>
+        <div class="tl-items-list">
+          <div class="tl-it">
+            <div class="tl-it-icon">✅</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Runtime Settings API</div>
+              <div class="tl-it-desc"><code>SettingService</code> + <code>SettingController</code> — <code>thresholdVectordb</code> · <code>rescoringMinscore</code> · <code>improveAccuracy</code></div>
+              <span class="tl-it-type slate">Runtime config</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">❌</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Evaluation / RAG Metrics</div>
+              <div class="tl-it-desc">Chưa triển khai (RAGAS, faithfulness, answer relevancy)</div>
+              <span class="tl-it-type red">Thiếu</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">❌</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Caching Layer</div>
+              <div class="tl-it-desc">Chưa triển khai (embedding cache, query result cache)</div>
+              <span class="tl-it-type red">Thiếu</span>
+            </div>
+          </div>
+          <div class="tl-it">
+            <div class="tl-it-icon">❌</div>
+            <div class="tl-it-body">
+              <div class="tl-it-name">Guardrails / Safety</div>
+              <div class="tl-it-desc">Chưa triển khai (output validation, PII detection)</div>
+              <span class="tl-it-type red">Thiếu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tl-track -->
+</div><!-- /tl-section -->
+
+</body>
+</html>
+

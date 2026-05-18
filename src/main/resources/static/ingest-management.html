@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+
+<!--
+  Copyright 2026 Pham Thai Thien An
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Lý Ingest - Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary:    #090d13;
+      --bg-secondary:  #0d1421;
+      --bg-card:       #111827;
+      --bg-card-hover: #161f2e;
+      --border-subtle: #1e2d42;
+      --border-glow:   rgba(0,245,255,0.2);
+      --neon-cyan:     #00f5ff;
+      --neon-purple:   #a855f7;
+      --neon-green:    #00ff88;
+      --neon-blue:     #3b82f6;
+      --neon-yellow:   #fbbf24;
+      --neon-red:      #f87171;
+      --neon-orange:   #fb923c;
+      --text-primary:  #e2e8f0;
+      --text-secondary:#94a3b8;
+      --text-muted:    #64748b;
+      --text-dim:      #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: var(--bg-primary);
+      min-height: 100vh;
+      color: var(--text-primary);
+      background-image:
+        radial-gradient(ellipse 70% 40% at 0% 0%, rgba(0,245,255,0.03) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 100% 90%, rgba(168,85,247,0.04) 0%, transparent 60%);
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0,245,255,0.3); }
+
+    /* ─── NAVBAR ─── */
+    .navbar {
+      background: rgba(9,13,19,0.9) !important;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 1px 0 rgba(0,245,255,0.06);
+    }
+    .navbar-brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--neon-cyan) !important;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 14px rgba(0,245,255,0.5);
+    }
+    .navbar-brand i { font-size: 1.2rem; }
+    .btn-outline-light {
+      border-color: rgba(0,245,255,0.25);
+      color: var(--neon-cyan);
+      font-size: 0.82rem;
+      transition: all 0.2s;
+    }
+    .btn-outline-light:hover {
+      background: rgba(0,245,255,0.1);
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0,245,255,0.2);
+    }
+
+    /* ─── PAGE HEADER ─── */
+    .page-header {
+      background: linear-gradient(135deg, rgba(0,245,255,0.07) 0%, rgba(168,85,247,0.07) 100%);
+      border: 1px solid rgba(0,245,255,0.15);
+      border-radius: 16px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-header::before {
+      content: '';
+      position: absolute;
+      top: -80px; left: -60px;
+      width: 250px; height: 250px;
+      background: radial-gradient(circle, rgba(0,245,255,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .page-header h4 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 18px rgba(0,245,255,0.4);
+      margin-bottom: 0.4rem;
+    }
+    .page-header p { color: var(--text-muted); margin: 0; font-size: 0.88rem; }
+
+    /* ─── STATS CARDS ─── */
+    .stats-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .stats-card:hover {
+      border-color: rgba(0,245,255,0.2);
+      box-shadow: 0 0 20px rgba(0,245,255,0.06);
+    }
+    .stats-card i {
+      font-size: 1.5rem;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0,245,255,0.5);
+      margin-bottom: 0.4rem;
+    }
+    .stats-card .stat-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 14px rgba(0,245,255,0.4);
+      margin: 0.3rem 0;
+      line-height: 1;
+    }
+    .stats-card .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ─── FILTER SECTION ─── */
+    .filter-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.75rem;
+    }
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.4rem;
+    }
+    .form-select, .form-control {
+      background: var(--bg-secondary) !important;
+      border: 1px solid var(--border-subtle) !important;
+      color: var(--text-primary) !important;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-select:focus, .form-control:focus {
+      border-color: var(--neon-cyan) !important;
+      box-shadow: 0 0 0 3px rgba(0,245,255,0.1) !important;
+      outline: none;
+    }
+    .form-select option { background: var(--bg-card); color: var(--text-primary); }
+
+    /* ─── BUTTONS ─── */
+    .filter-btn {
+      background: transparent;
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      padding: 0.35rem 0.9rem;
+      border-radius: 7px;
+      font-weight: 500;
+      font-size: 0.82rem;
+      transition: all 0.25s;
+      letter-spacing: 0.02em;
+    }
+    .filter-btn:hover {
+      background: rgba(0,245,255,0.1);
+      box-shadow: 0 0 16px rgba(0,245,255,0.25);
+      color: var(--neon-cyan);
+      transform: translateY(-1px);
+    }
+    .filter-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #resetAllBtn,
+    #resetAllBtn.btn-warning,
+    .btn.btn-warning#resetAllBtn {
+      background: transparent !important;
+      border: 1px solid var(--neon-yellow) !important;
+      color: var(--neon-yellow) !important;
+      padding: 0.45rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.25s;
+      box-shadow: none !important;
+    }
+    #resetAllBtn:hover,
+    #resetAllBtn.btn-warning:hover {
+      background: rgba(251,191,36,0.1) !important;
+      box-shadow: 0 0 14px rgba(251,191,36,0.25) !important;
+      color: var(--neon-yellow) !important;
+    }
+
+    /* bulk action bar */
+    #bulkActionBar .btn-success {
+      background: transparent !important;
+      border: 1px solid var(--neon-green) !important;
+      color: var(--neon-green) !important;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    #bulkActionBar .btn-success:hover {
+      background: rgba(0,255,136,0.1) !important;
+      box-shadow: 0 0 12px rgba(0,255,136,0.2);
+    }
+    #bulkActionBar .btn-danger {
+      background: transparent !important;
+      border: 1px solid var(--neon-red) !important;
+      color: var(--neon-red) !important;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    #bulkActionBar .btn-danger:hover {
+      background: rgba(248,113,113,0.1) !important;
+      box-shadow: 0 0 12px rgba(248,113,113,0.2);
+    }
+    #bulkActionBar .btn-outline-secondary {
+      border-color: var(--border-subtle) !important;
+      color: var(--text-muted) !important;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.8rem;
+      background: transparent !important;
+    }
+    #bulkActionBar .btn-outline-secondary:hover {
+      border-color: var(--text-muted) !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* ─── TABLE ─── */
+    .table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .table {
+      margin-bottom: 0;
+      /* Bootstrap 5 CSS var overrides */
+      --bs-table-bg:           transparent;
+      --bs-table-color:        var(--text-primary);
+      --bs-table-hover-bg:     rgba(0,245,255,0.03);
+      --bs-table-hover-color:  var(--text-primary);
+      --bs-table-active-bg:    rgba(0,245,255,0.06);
+      --bs-table-active-color: var(--text-primary);
+      --bs-table-striped-bg:   rgba(0,245,255,0.01);
+      --bs-table-striped-color:var(--text-primary);
+      --bs-table-border-color: var(--border-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+    .table thead,
+    .table thead tr {
+      background-color: rgba(0,245,255,0.04) !important;
+      border-bottom: 1px solid var(--border-subtle) !important;
+    }
+    .table thead th {
+      border: none !important;
+      background: transparent !important;
+      color: var(--text-muted) !important;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 1rem 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .table tbody tr {
+      border-bottom: 1px solid rgba(30,45,66,0.6) !important;
+      transition: background 0.15s;
+    }
+    .table tbody tr:hover > * {
+      --bs-table-color-state: var(--text-primary);
+      --bs-table-bg-state: rgba(0,245,255,0.03);
+      color: var(--text-primary) !important;
+      background-color: rgba(0,245,255,0.03) !important;
+    }
+    .table > :not(caption) > * > * {
+      background-color: var(--bs-table-bg) !important;
+      color: var(--bs-table-color, var(--text-primary)) !important;
+      border-bottom-color: var(--border-subtle) !important;
+    }
+    .table td {
+      padding: 0.9rem 1.25rem;
+      border: none !important;
+      vertical-align: middle;
+      font-size: 0.88rem;
+    }
+    .table td.fw-500 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--neon-cyan);
+    }
+
+    /* checkbox */
+    .form-check-input {
+      background-color: var(--bg-secondary) !important;
+      border-color: var(--border-subtle) !important;
+    }
+    .form-check-input:checked {
+      background-color: var(--neon-cyan) !important;
+      border-color: var(--neon-cyan) !important;
+    }
+    .form-check-input:focus {
+      box-shadow: 0 0 0 3px rgba(0,245,255,0.15) !important;
+    }
+
+    /* ─── STATUS BADGES ─── */
+    .status-badge {
+      display: inline-block;
+      padding: 0.28rem 0.7rem;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .status-pending {
+      background: rgba(251,191,36,0.12);
+      color: var(--neon-yellow);
+      border: 1px solid rgba(251,191,36,0.3);
+    }
+    .status-completed {
+      background: rgba(0,255,136,0.1);
+      color: var(--neon-green);
+      border: 1px solid rgba(0,255,136,0.25);
+    }
+    .status-failed {
+      background: rgba(248,113,113,0.1);
+      color: var(--neon-red);
+      border: 1px solid rgba(248,113,113,0.25);
+    }
+    .status-processing {
+      background: rgba(0,245,255,0.1);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0,245,255,0.25);
+    }
+    .status-null {
+      background: rgba(100,116,139,0.1);
+      color: var(--text-muted);
+      border: 1px solid rgba(100,116,139,0.2);
+    }
+
+    /* ─── ACTION BUTTONS ─── */
+    .action-btn {
+      padding: 0.3rem 0.7rem;
+      font-size: 0.78rem;
+      border-radius: 5px;
+      border: 1px solid;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      font-weight: 500;
+    }
+    .action-btn:hover { transform: translateY(-1px); }
+    .btn-start {
+      border-color: rgba(0,255,136,0.4);
+      color: var(--neon-green);
+      margin-right: 0.4rem;
+    }
+    .btn-start:hover {
+      background: rgba(0,255,136,0.1);
+      border-color: var(--neon-green);
+      box-shadow: 0 0 10px rgba(0,255,136,0.2);
+    }
+    .btn-clear {
+      border-color: rgba(248,113,113,0.4);
+      color: var(--neon-red);
+    }
+    .btn-clear:hover {
+      background: rgba(248,113,113,0.1);
+      border-color: var(--neon-red);
+      box-shadow: 0 0 10px rgba(248,113,113,0.2);
+    }
+
+    /* ─── PAGINATION ─── */
+    .pagination-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      background: rgba(0,245,255,0.02);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .pagination-controls .btn-outline-secondary {
+      background: transparent !important;
+      border-color: var(--border-subtle) !important;
+      color: var(--text-secondary) !important;
+      font-size: 0.82rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .pagination-controls .btn-outline-secondary:hover:not(:disabled) {
+      border-color: var(--neon-cyan) !important;
+      color: var(--neon-cyan) !important;
+      box-shadow: 0 0 8px rgba(0,245,255,0.15);
+    }
+    .pagination-controls .btn-outline-secondary:disabled {
+      opacity: 0.3;
+    }
+    #pageInfo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── LOADING ─── */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+    .loading-spinner {
+      border: 2px solid rgba(0,245,255,0.1);
+      border-top: 2px solid var(--neon-cyan);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto;
+      box-shadow: 0 0 12px rgba(0,245,255,0.3);
+    }
+    @keyframes spin {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ─── EMPTY STATE ─── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--text-muted);
+    }
+    .empty-state i {
+      font-size: 2.5rem;
+      color: var(--text-dim);
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+    .empty-state p { font-size: 0.88rem; margin: 0; }
+
+    /* ─── TOAST ─── */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1050;
+    }
+    .toast {
+      background: var(--bg-card) !important;
+      border: 1px solid var(--border-subtle) !important;
+      color: var(--text-primary) !important;
+    }
+    .toast-header {
+      background: transparent !important;
+      border-bottom: 1px solid var(--border-subtle) !important;
+    }
+    .toast-header.bg-success {
+      color: var(--neon-green) !important;
+    }
+    .toast-header.bg-danger {
+      color: var(--neon-red) !important;
+    }
+    .toast-header.bg-info {
+      color: var(--neon-cyan) !important;
+    }
+    .toast-header strong { color: inherit !important; }
+    .toast-header .btn-close {
+      filter: invert(1) opacity(0.5);
+    }
+
+    /* ─── SECTION DIVIDER ─── */
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    /* ─── BTN WARNING (Reset) overridden above via #resetAllBtn ─── */
+
+    /* small text muted override */
+    .text-muted { color: var(--text-muted) !important; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/admin.html">
+      <i class="bi bi-shield-lock-fill"></i>
+      <span>Quản Lý Ingest</span>
+    </a>
+    <div class="d-flex align-items-center gap-2">
+      <a href="/admin.html" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Quay về Admin
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid px-4 py-4">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <h4 class="fw-bold"><i class="bi bi-file-earmark-check me-2"></i>Quản Lý File Ingest</h4>
+    <p>Tìm kiếm, quản lý trạng thái và thực hiện các thao tác trên danh sách file ingest</p>
+  </div>
+
+  <!-- Statistics Section -->
+  <div class="row mb-4" id="statisticsRow">
+    <div class="col-md-6 col-lg-2 mb-3">
+      <div class="stats-card">
+        <i class="bi bi-files"></i>
+        <div class="stat-label">Tổng Cộng</div>
+        <div class="stat-number" id="statTotal">-</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-2 mb-3">
+      <div class="stats-card">
+        <i class="bi bi-hourglass-split"></i>
+        <div class="stat-label">Chờ Xử Lý</div>
+        <div class="stat-number" id="statPending">-</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-2 mb-3">
+      <div class="stats-card">
+        <i class="bi bi-gear"></i>
+        <div class="stat-label">Đang Xử Lý</div>
+        <div class="stat-number" id="statProcessing">-</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-2 mb-3">
+      <div class="stats-card">
+        <i class="bi bi-check-circle"></i>
+        <div class="stat-label">Hoàn Thành</div>
+        <div class="stat-number" id="statCompleted">-</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-2 mb-3">
+      <div class="stats-card">
+        <i class="bi bi-x-circle"></i>
+        <div class="stat-label">Lỗi</div>
+        <div class="stat-number" id="statFailed">-</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-2 mb-3">
+      <div class="stats-card">
+        <i class="bi bi-question-circle"></i>
+        <div class="stat-label">Chưa Xác Định</div>
+        <div class="stat-number" id="statNull">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter & Multi-Action Section -->
+  <div class="filter-section">
+    <!-- Bulk Actions (hidden by default) -->
+    <div id="bulkActionBar" style="display: none; margin-bottom: 1rem;">
+      <div class="d-flex gap-2 align-items-center">
+        <span id="selectedCount" class="text-muted">0 item được chọn</span>
+        <button class="btn btn-sm btn-success" id="bulkStartBtn" onclick="bulkStartIngestJobs()">
+          <i class="bi bi-play-fill me-1"></i>Start Đã Chọn
+        </button>
+        <button class="btn btn-sm btn-danger" id="bulkClearBtn" onclick="bulkClearIngestJobs()">
+          <i class="bi bi-trash me-1"></i>Clear Đã Chọn
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" id="deselectAllBtn" onclick="deselectAll()">
+          <i class="bi bi-x-circle me-1"></i>Bỏ Chọn
+        </button>
+      </div>
+    </div>
+    
+    <div class="row g-2 align-items-end">
+      <div class="col-md-2">
+        <label for="statusFilter" class="form-label form-label-sm fw-500">Trạng Thái</label>
+        <select class="form-select form-select-sm" id="statusFilter">
+          <option value="ALL">Tất Cả</option>
+          <option value="NULL">Chưa Xác Định</option>
+          <option value="PENDING">Chờ Xử Lý</option>
+          <option value="PROCESSING">Đang Xử Lý</option>
+          <option value="COMPLETED">Hoàn Thành</option>
+          <option value="FAILED">Lỗi</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label for="caseTypeFilter" class="form-label form-label-sm fw-500">Loại Vụ Án</label>
+        <input type="text" class="form-control form-control-sm" id="caseTypeFilter" placeholder="Loại vụ án..." maxlength="20">
+      </div>
+      <div class="col-md-4">
+        <label for="fileNameFilter" class="form-label form-label-sm fw-500">Tên File</label>
+        <input type="text" class="form-control form-control-sm" id="fileNameFilter" placeholder="Tìm theo tên file...">
+      </div>
+      <div class="col-md-1">
+        <label for="pageSize" class="form-label form-label-sm fw-500">Trang</label>
+        <input type="number" class="form-control form-control-sm" id="pageSize" value="20" min="5" max="100">
+      </div>
+      <div class="col-md-2">
+        <button class="btn filter-btn w-100 btn-sm" id="searchBtn">
+          <i class="bi bi-search me-1"></i>Tìm Kiếm
+        </button>
+      </div>
+      <div class="col-md-1">
+        <button class="btn btn-warning w-100 btn-sm" id="resetAllBtn" onclick="resetAllPendingStatus()" title="Reset tất cả PENDING về Chưa Xác Định">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div class="loading" id="loadingIndicator">
+    <div class="loading-spinner"></div>
+    <p class="mt-3">Đang tải dữ liệu...</p>
+  </div>
+
+  <!-- Table Section -->
+  <div class="table-container" id="tableContainer">
+    <table class="table table-hover" id="ingestTable">
+      <thead>
+        <tr>
+          <th style="width: 40px;">
+            <input type="checkbox" id="selectAll" class="form-check-input">
+          </th>
+          <th>ID</th>
+          <th>Tên File</th>
+          <th>Trạng Thái</th>
+          <th>Thông Báo</th>
+          <th>Thời Gian Tạo</th>
+          <th>Cập Nhật Cuối</th>
+          <th>Hành Động</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr>
+          <td colspan="7" class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>Không có dữ liệu. Hãy nhấn "Tìm Kiếm" để tải dữ liệu.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Pagination Controls -->
+    <div class="pagination-controls">
+      <div>
+        <small class="text-muted" id="pageInfo">Trang 1 / 1</small>
+      </div>
+      <div>
+        <button class="btn btn-sm btn-outline-secondary me-2" id="prevBtn" onclick="previousPage()">
+          <i class="bi bi-chevron-left me-1"></i>Trước
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" id="nextBtn" onclick="nextPage()">
+          Tiếp <i class="bi bi-chevron-right ms-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast Notifications -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_BASE = '/v1/ingest';
+let currentPage = 1;
+let currentStatus = 'ALL';
+let currentCaseType = '';
+let currentFileName = '';
+let pageSize = 20;
+let totalPages = 1;
+let allData = [];
+
+// Format date/time string
+function formatDateTime(dateString) {
+  if (!dateString) return '-';
+  const date = new Date(dateString);
+  return date.toLocaleString('vi-VN', { 
+    year: 'numeric', 
+    month: '2-digit', 
+    day: '2-digit', 
+    hour: '2-digit', 
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
+
+// Get status badge HTML
+function getStatusBadge(status) {
+  const statusMap = {
+    'PENDING': { class: 'status-pending', label: 'Chờ Xử Lý' },
+    'PROCESSING': { class: 'status-processing', label: 'Đang Xử Lý' },
+    'COMPLETED': { class: 'status-completed', label: 'Hoàn Thành' },
+    'FAILED': { class: 'status-failed', label: 'Lỗi' },
+    'NULL': { class: 'status-null', label: 'Chưa Xác Định' }
+  };
+  
+  const statusKey = status || 'NULL';
+  const statusInfo = statusMap[statusKey] || { class: 'status-null', label: 'Không Xác Định' };
+  return `<span class="status-badge ${statusInfo.class}">${statusInfo.label}</span>`;
+}
+
+// Load ingest files with filter
+async function loadIngestFiles() {
+  const status = document.getElementById('statusFilter').value;
+  const caseType = document.getElementById('caseTypeFilter').value;
+  const fileName = document.getElementById('fileNameFilter').value;
+  const pageSize_val = parseInt(document.getElementById('pageSize').value);
+  
+  currentStatus = status;
+  currentCaseType = caseType;
+  currentFileName = fileName;
+  pageSize = pageSize_val;
+  currentPage = 1;
+  
+  showLoading(true);
+  
+  try {
+    let url = `${API_BASE}/search?status=${status}&page=${currentPage}&pageSize=${pageSize}`;
+    if (caseType.trim()) {
+      url += `&caseType=${encodeURIComponent(caseType)}`;
+    }
+    if (fileName.trim()) {
+      url += `&fileName=${encodeURIComponent('%' + fileName.trim() + '%')}`;
+    }
+    
+    const response = await fetch(url);
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      allData = result.data;
+      totalPages = result.pagination.totalPages;
+      renderTable();
+      updatePageInfo();
+    } else {
+      showToast('Lỗi', result.error, 'error');
+    }
+  } catch (error) {
+    console.error('Error loading ingest files:', error);
+    showToast('Lỗi', 'Không thể tải dữ liệu: ' + error.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+// Load statistics
+async function loadStatistics() {
+  try {
+    const response = await fetch(`${API_BASE}/statistics`);
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      const stats = result.data;
+      document.getElementById('statTotal').textContent = stats.total;
+      document.getElementById('statPending').textContent = stats.pending;
+      document.getElementById('statProcessing').textContent = stats.processing;
+      document.getElementById('statCompleted').textContent = stats.completed;
+      document.getElementById('statFailed').textContent = stats.failed;
+      document.getElementById('statNull').textContent = stats.nullStatus;
+    }
+  } catch (error) {
+    console.error('Error loading statistics:', error);
+  }
+}
+
+// Render table rows
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  
+  if (allData.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="empty-state">
+          <i class="bi bi-inbox"></i>
+          <p>Không có file nào với trạng thái này.</p>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  tbody.innerHTML = allData.map(file => `
+    <tr>
+      <td style="width: 40px;">
+        <input type="checkbox" class="form-check-input row-checkbox" data-file-id="${file.id}" onchange="updateBulkActionBar()">
+      </td>
+      <td class="fw-500">${file.id}</td>
+      <td>
+        <small>${file.filename || '-'}</small>
+      </td>
+      <td>${getStatusBadge(file.status)}</td>
+      <td>
+        <small class="text-muted">${file.message ? file.message.substring(0, 50) + '...' : '-'}</small>
+      </td>
+      <td><small>${formatDateTime(file.createTime)}</small></td>
+      <td><small>${formatDateTime(file.lastUpdated)}</small></td>
+      <td>
+        <button class="action-btn btn-start" onclick="startIngestJob(${file.id})">
+          <i class="bi bi-play-fill me-1"></i>Start
+        </button>
+        <button class="action-btn btn-clear" onclick="clearIngestJob(${file.id})">
+          <i class="bi bi-trash me-1"></i>Clear
+        </button>
+      </td>
+    </tr>
+  `).join('');
+  
+  // Re-attach select all listener
+  attachSelectAllListener();
+}
+
+// Start ingest job
+async function startIngestJob(fileId) {
+  showLoading(true);
+  
+  try {
+    const response = await fetch(`${API_BASE}/${fileId}/start`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      showToast('Thành Công', result.message, 'success');
+      loadIngestFiles();
+      loadStatistics();
+    } else {
+      showToast('Lỗi', result.error, 'error');
+    }
+  } catch (error) {
+    console.error('Error starting ingest job:', error);
+    showToast('Lỗi', 'Không thể bắt đầu: ' + error.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+// Clear ingest job
+async function clearIngestJob(fileId) {
+  showLoading(true);
+  
+  try {
+    const response = await fetch(`${API_BASE}/${fileId}/clear`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      showToast('Thành Công', result.message, 'success');
+      loadIngestFiles();
+      loadStatistics();
+    } else {
+      showToast('Lỗi', result.error, 'error');
+    }
+  } catch (error) {
+    console.error('Error clearing ingest job:', error);
+    showToast('Lỗi', 'Không thể xóa: ' + error.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+// Get selected file IDs
+function getSelectedFileIds() {
+  const checkboxes = document.querySelectorAll('.row-checkbox:checked');
+  return Array.from(checkboxes).map(cb => parseInt(cb.dataset.fileId));
+}
+
+// Update bulk action bar visibility
+function updateBulkActionBar() {
+  const selectedIds = getSelectedFileIds();
+  const bulkActionBar = document.getElementById('bulkActionBar');
+  const selectedCount = document.getElementById('selectedCount');
+  
+  if (selectedIds.length > 0) {
+    bulkActionBar.style.display = 'block';
+    selectedCount.textContent = `${selectedIds.length} item được chọn`;
+  } else {
+    bulkActionBar.style.display = 'none';
+  }
+}
+
+// Attach select all listener
+function attachSelectAllListener() {
+  const selectAllCheckbox = document.getElementById('selectAll');
+  if (selectAllCheckbox) {
+    selectAllCheckbox.addEventListener('change', function() {
+      const isChecked = this.checked;
+      const checkboxes = document.querySelectorAll('.row-checkbox');
+      checkboxes.forEach(cb => cb.checked = isChecked);
+      updateBulkActionBar();
+    });
+  }
+}
+
+// Bulk start ingest jobs
+async function bulkStartIngestJobs() {
+  const selectedIds = getSelectedFileIds();
+  if (selectedIds.length === 0) {
+    showToast('Thông báo', 'Vui lòng chọn ít nhất một file', 'info');
+    return;
+  }
+  
+  showLoading(true);
+  let successCount = 0;
+  let failCount = 0;
+  
+  try {
+    for (const fileId of selectedIds) {
+      try {
+        const response = await fetch(`${API_BASE}/${fileId}/start`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          if (result.success) {
+            successCount++;
+          } else {
+            failCount++;
+          }
+        } else {
+          failCount++;
+        }
+      } catch (error) {
+        failCount++;
+      }
+    }
+    
+    const message = `Đã xử lý thành công: ${successCount}, Lỗi: ${failCount}`;
+    showToast('Hoàn Thành', message, successCount > 0 ? 'success' : 'error');
+    
+    // Refresh data
+    await new Promise(resolve => setTimeout(resolve, 500));
+    loadIngestFiles();
+    loadStatistics();
+  } catch (error) {
+    console.error('Error in bulk start:', error);
+    showToast('Lỗi', 'Không thể xử lý hàng loạt: ' + error.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+// Bulk clear ingest jobs
+async function bulkClearIngestJobs() {
+  const selectedIds = getSelectedFileIds();
+  if (selectedIds.length === 0) {
+    showToast('Thông báo', 'Vui lòng chọn ít nhất một file', 'info');
+    return;
+  }
+  
+  showLoading(true);
+  let successCount = 0;
+  let failCount = 0;
+  
+  try {
+    for (const fileId of selectedIds) {
+      try {
+        const response = await fetch(`${API_BASE}/${fileId}/clear`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          if (result.success) {
+            successCount++;
+          } else {
+            failCount++;
+          }
+        } else {
+          failCount++;
+        }
+      } catch (error) {
+        failCount++;
+      }
+    }
+    
+    const message = `Đã xóa thành công: ${successCount}, Lỗi: ${failCount}`;
+    showToast('Hoàn Thành', message, successCount > 0 ? 'success' : 'error');
+    
+    // Refresh data
+    await new Promise(resolve => setTimeout(resolve, 500));
+    loadIngestFiles();
+    loadStatistics();
+  } catch (error) {
+    console.error('Error in bulk clear:', error);
+    showToast('Lỗi', 'Không thể xóa hàng loạt: ' + error.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+// Deselect all items
+function deselectAll() {
+  const checkboxes = document.querySelectorAll('.row-checkbox, #selectAll');
+  checkboxes.forEach(cb => cb.checked = false);
+  updateBulkActionBar();
+}
+
+// Reset all PENDING status to NULL
+async function resetAllPendingStatus() {
+  const confirmReset = confirm('Bạn chắc chắn muốn reset tất cả status PENDING về Chưa Xác Định?\n\nHành động này sẽ cập nhật tất cả records có trạng thái "Chờ Xử Lý" về "Chưa Xác Định".');
+  
+  if (!confirmReset) {
+    return;
+  }
+  
+  showLoading(true);
+  
+  try {
+    const response = await fetch(`${API_BASE}/reset-all-pending`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      showToast('Thành Công', result.message || 'Đã reset tất cả PENDING records', 'success');
+      // Refresh data
+      await new Promise(resolve => setTimeout(resolve, 500));
+      loadIngestFiles();
+      loadStatistics();
+    } else {
+      showToast('Lỗi', result.error || 'Không thể reset', 'error');
+    }
+  } catch (error) {
+    console.error('Error resetting pending status:', error);
+    showToast('Lỗi', 'Không thể reset: ' + error.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+// Pagination
+function previousPage() {
+  if (currentPage > 1) {
+    currentPage--;
+    loadIngestFiles();
+  }
+}
+
+function nextPage() {
+  if (currentPage < totalPages) {
+    currentPage++;
+    loadIngestFiles();
+  }
+}
+
+function updatePageInfo() {
+  document.getElementById('pageInfo').textContent = `Trang ${currentPage} / ${totalPages}`;
+  document.getElementById('prevBtn').disabled = currentPage <= 1;
+  document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+}
+
+// Show/hide loading indicator
+function showLoading(show) {
+  document.getElementById('loadingIndicator').style.display = show ? 'block' : 'none';
+}
+
+// Show toast notification
+function showToast(title, message, type = 'info') {
+  const toastContainer = document.getElementById('toastContainer');
+  const toastId = 'toast-' + Date.now();
+  const bgColor = type === 'success' ? 'bg-success' : type === 'error' ? 'bg-danger' : 'bg-info';
+  
+  const toastHTML = `
+    <div id="${toastId}" class="toast" role="alert">
+      <div class="toast-header ${bgColor} text-white">
+        <strong class="me-auto">${title}</strong>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+      </div>
+      <div class="toast-body">
+        ${message}
+      </div>
+    </div>
+  `;
+  
+  toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+  
+  const toastElement = document.getElementById(toastId);
+  const toast = new bootstrap.Toast(toastElement);
+  toast.show();
+  
+  setTimeout(() => {
+    toastElement.remove();
+  }, 5000);
+}
+
+// Event listeners
+document.getElementById('searchBtn').addEventListener('click', () => {
+  loadIngestFiles();
+});
+
+document.getElementById('statusFilter').addEventListener('change', () => {
+  currentPage = 1;
+});
+
+document.getElementById('caseTypeFilter').addEventListener('change', () => {
+  currentPage = 1;
+});
+
+document.getElementById('fileNameFilter').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') loadIngestFiles();
+});
+
+document.getElementById('pageSize').addEventListener('change', () => {
+  currentPage = 1;
+});
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+  loadStatistics();
+});
+</script>
+</body>
+</html>

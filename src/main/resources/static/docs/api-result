@@ -1,0 +1,273 @@
+[
+    {
+        "courtOfLaw": "Tòa án nhân dân huyện Mai Sơn",
+        "file": "So_45_Linh_Duc",
+        "idLawDocument": "So_45_Linh_Duc",
+        "rawData": [
+            {
+                "type": "cause-of-action",
+                "context": "Yêu cầu công nhận thuận tình ly hôn và thỏa thuận nuôi con, chia tài sản khi ly hôn."
+            },
+            {
+                "type": "summary",
+                "context": "Tòa án nhân dân huyện Mai Sơn công nhận thuận tình ly hôn giữa nguyên đơn và bị đơn. Quyết định ghi nhận sự thỏa thuận về việc nuôi con chung, theo đó bị đơn trực tiếp nuôi dưỡng con và nguyên đơn không phải cấp dưỡng. Về tài sản chung và nợ chung, các bên xác nhận không có. Quyết định có hiệu lực thi hành kể từ ngày ký."
+            },
+            {
+                "type": "facts",
+                "context": [
+                    "Nguyên đơn và bị đơn yêu cầu Tòa án công nhận thuận tình ly hôn.",
+                    "Nguyên đơn và bị đơn thỏa thuận về việc nuôi con chung: Bị đơn trực tiếp nuôi dưỡng, giáo dục con chung. Nguyên đơn không cấp dưỡng.",
+                    "Nguyên đơn và bị đơn thỏa thuận không có tài sản chung và nợ chung.",
+                    "Hòa giải viên đã lập Biên bản ghi nhận kết quả hòa giải thành."
+                ]
+            },
+            {
+                "type": "legal-relations",
+                "context": [
+                    "Quan hệ hôn nhân giữa nguyên đơn và bị đơn.",
+                    "Quan hệ cha mẹ - con chung giữa nguyên đơn, bị đơn và con chung.",
+                    "Quan hệ về tài sản chung và nợ chung giữa nguyên đơn và bị đơn."
+                ]
+            },
+            {
+                "type": "articles",
+                "context": [
+                    "Điều 32, 33, 34, 35 Luật Hòa giải, đối thoại tại Tòa án",
+                    "Điều 55, 81, 82, 83 Luật Hôn nhân và gia đình"
+                ]
+            }
+        ],
+        "summary": "Tòa án nhân dân huyện Mai Sơn công nhận thuận tình ly hôn giữa nguyên đơn và bị đơn. Quyết định ghi nhận sự thỏa thuận về việc nuôi con chung, theo đó bị đơn trực tiếp nuôi dưỡng con và nguyên đơn không phải cấp dưỡng. Về tài sản chung và nợ chung, các bên xác nhận không có. Quyết định có hiệu lực thi hành kể từ ngày ký."
+    },
+    {
+        "courtOfLaw": "Tòa án nhân dân thị xã Mỹ Hào",
+        "file": "QDCNTTLH_HD",
+        "idLawDocument": "QDCNTTLH_HD",
+        "rawData": [
+            {
+                "type": "cause-of-action",
+                "context": "Yêu cầu công nhận thuận tình ly hôn và sự thỏa thuận của các bên."
+            },
+            {
+                "type": "summary",
+                "context": "Tòa án nhân dân thị xã Mỹ Hào công nhận thuận tình ly hôn giữa nguyên đơn (chị Trần Thị H) và bị đơn (anh Vũ Duy Đ) theo Biên bản ghi nhận kết quả hòa giải. Các bên thỏa thuận không có con chung và không yêu cầu giải quyết về tài sản, nợ. Quyết định có hiệu lực thi hành kể từ ngày ký."
+            },
+            {
+                "type": "facts",
+                "context": [
+                    "Nguyên đơn (chị Trần Thị H) và bị đơn (anh Vũ Duy Đ) yêu cầu ly hôn.",
+                    "Các bên đã thỏa thuận về việc thuận tình ly hôn, không có con chung, không yêu cầu giải quyết về tài sản, nợ, công sức và ruộng nông nghiệp.",
+                    "Hòa giải viên đã lập Biên bản ghi nhận kết quả hòa giải.",
+                    "Tòa án nhận định việc thuận tình ly hôn và thỏa thuận của các bên đủ điều kiện theo quy định pháp luật."
+                ]
+            },
+            {
+                "type": "legal-relations",
+                "context": [
+                    "Quan hệ hôn nhân giữa nguyên đơn và bị đơn.",
+                    "Quan hệ pháp luật về hòa giải, đối thoại tại Tòa án.",
+                    "Quan hệ pháp luật về ly hôn, con chung, tài sản, nợ theo Luật Hôn nhân và gia đình.",
+                    "Quan hệ pháp luật về thi hành án dân sự."
+                ]
+            },
+            {
+                "type": "articles",
+                "context": [
+                    "Điều 32, 33, 34, 35 Luật Hòa giải, đối thoại tại Tòa án",
+                    "Điều 55, 57 Luật Hôn nhân và gia đình",
+                    "Khoản 2 Điều 32 Luật Hòa giải, đối thoại tại Tòa án",
+                    "Điều 33 Luật Hòa giải, đối thoại tại Tòa án",
+                    "Bộ luật Tố tụng dân sự"
+                ]
+            }
+        ],
+        "summary": "Tòa án nhân dân thị xã Mỹ Hào công nhận thuận tình ly hôn giữa nguyên đơn (chị Trần Thị H) và bị đơn (anh Vũ Duy Đ) theo Biên bản ghi nhận kết quả hòa giải. Các bên thỏa thuận không có con chung và không yêu cầu giải quyết về tài sản, nợ. Quyết định có hiệu lực thi hành kể từ ngày ký."
+    },
+    {
+        "courtOfLaw": "Tòa án nhân dân thành phố Từ Sơn",
+        "file": "QD_Cong_nhan_TTLH_6",
+        "idLawDocument": "QD_Cong_nhan_TTLH_6",
+        "rawData": [],
+        "summary": "Tòa án nhân dân thành phố Từ Sơn công nhận kết quả hòa giải thành về việc thuận tình ly hôn giữa nguyên đơn và bị đơn. Các thỏa thuận về con chung, tài sản và công nợ được các đương sự tự nguyện đưa ra, không vi phạm pháp luật và đạo đức xã hội. Quyết định có hiệu lực thi hành theo quy định của pháp luật."
+    },
+    {
+        "courtOfLaw": "Tòa án nhân dân huyện Mai Sơn",
+        "file": "So_24_DC_Phan_Tuyen",
+        "idLawDocument": "So_24_DC_Phan_Tuyen",
+        "rawData": [
+            {
+                "type": "cause-of-action",
+                "context": "Tranh chấp quyền sử dụng đất"
+            },
+            {
+                "type": "summary",
+                "context": "Tòa án nhân dân huyện Mai Sơn ra quyết định đình chỉ giải quyết vụ án dân sự thụ lý số 76/2022/TLST-DS về tranh chấp quyền sử dụng đất. Lý do đình chỉ là các đương sự đề nghị Tòa án đình chỉ để tự thỏa thuận, nguyên đơn xin rút đơn khởi kiện, bị đơn không có yêu cầu phản tố, người có quyền lợi nghĩa vụ liên quan không có yêu cầu độc lập. Nguyên đơn được miễn án phí sơ thẩm, chịu chi phí tố tụng khác và có quyền khởi kiện lại. Quyết định có hiệu lực thi hành theo quy định pháp luật."
+            },
+            {
+                "type": "facts",
+                "context": [
+                    "Nguyên đơn và bị đơn đề nghị Tòa án đình chỉ giải quyết vụ án để tự thỏa thuận.",
+                    "Nguyên đơn xin rút đơn khởi kiện.",
+                    "Bị đơn không có yêu cầu phản tố.",
+                    "Người có quyền lợi nghĩa vụ liên quan không có yêu cầu độc lập."
+                ]
+            },
+            {
+                "type": "legal-relations",
+                "context": [
+                    "Nguyên đơn: Bà Hoàng Thị B, ông Hoàng Văn P",
+                    "Bị đơn: Ông Hoàng Văn T, bà Lò Thị D",
+                    "Người có quyền lợi, nghĩa vụ liên quan: Anh Hoàng Văn M, chị Hoàng Thị T, chị Hoàng Thị T"
+                ]
+            },
+            {
+                "type": "articles",
+                "context": [
+                    "Điều 217",
+                    "Điều 218",
+                    "Điều 219",
+                    "Điều 235",
+                    "khoản 2 Điều 273",
+                    "điểm c khoản 1 Điều 217"
+                ]
+            }
+        ],
+        "summary": "Tòa án nhân dân huyện Mai Sơn ra quyết định đình chỉ giải quyết vụ án dân sự thụ lý số 76/2022/TLST-DS về tranh chấp quyền sử dụng đất. Lý do đình chỉ là các đương sự đề nghị Tòa án đình chỉ để tự thỏa thuận, nguyên đơn xin rút đơn khởi kiện, bị đơn không có yêu cầu phản tố, người có quyền lợi nghĩa vụ liên quan không có yêu cầu độc lập. Nguyên đơn được miễn án phí sơ thẩm, chịu chi phí tố tụng khác và có quyền khởi kiện lại. Quyết định có hiệu lực thi hành theo quy định pháp luật."
+    },
+    {
+        "courtOfLaw": "Không rõ",
+        "file": "So_31_Chieu_Bong",
+        "idLawDocument": "So_31_Chieu_Bong",
+        "rawData": [
+            {
+                "type": "cause-of-action",
+                "context": "Tranh chấp hợp đồng chuyển nhượng quyền sử dụng đất."
+            },
+            {
+                "type": "summary",
+                "context": "Bản án công nhận sự thỏa thuận của các đương sự về việc giải quyết tranh chấp hợp đồng chuyển nhượng quyền sử dụng đất. Nguyên đơn giao lại quyền sử dụng đất và tài sản trên đất cho bị đơn. Bị đơn có nghĩa vụ thanh toán một khoản tiền cho người có quyền lợi, nghĩa vụ liên quan và chịu chi phí thẩm định. Nguyên đơn chịu án phí sơ thẩm, được khấu trừ phần đã tạm ứng. Quyết định có hiệu lực thi hành ngay."
+            },
+            {
+                "type": "facts",
+                "context": [
+                    "Nguyên đơn và bị đơn thỏa thuận về việc giải quyết vụ án.",
+                    "Sự thỏa thuận của các đương sự là tự nguyện, không vi phạm điều cấm của luật và không trái đạo đức xã hội.",
+                    "Nguyên đơn giao lại quyền quản lý và sử dụng đất cùng tài sản trên đất cho bị đơn.",
+                    "Bị đơn thanh toán cho người có quyền lợi, nghĩa vụ liên quan một khoản tiền theo thỏa thuận.",
+                    "Các đương sự thỏa thuận về việc chịu án phí và chi phí tố tụng."
+                ]
+            },
+            {
+                "type": "legal-relations",
+                "context": [
+                    "Quan hệ pháp luật dân sự về tranh chấp hợp đồng chuyển nhượng quyền sử dụng đất.",
+                    "Quan hệ pháp luật tố tụng dân sự giữa nguyên đơn, bị đơn và người có quyền lợi, nghĩa vụ liên quan với Tòa án."
+                ]
+            },
+            {
+                "type": "articles",
+                "context": [
+                    "Điều 212 Bộ luật tố tụng dân sự",
+                    "Điều 213 Bộ luật tố tụng dân sự",
+                    "Điều 235 Bộ luật tố tụng dân sự",
+                    "Điều 246 Bộ luật tố tụng dân sự",
+                    "Điều 147 Bộ luật tố tụng dân sự",
+                    "Khoản 8 Điều 26 Nghị quyết 326/2016/UBTVQH14"
+                ]
+            }
+        ],
+        "summary": "Bản án công nhận sự thỏa thuận của các đương sự về việc giải quyết tranh chấp hợp đồng chuyển nhượng quyền sử dụng đất. Nguyên đơn giao lại quyền sử dụng đất và tài sản trên đất cho bị đơn. Bị đơn có nghĩa vụ thanh toán một khoản tiền cho người có quyền lợi, nghĩa vụ liên quan và chịu chi phí thẩm định. Nguyên đơn chịu án phí sơ thẩm, được khấu trừ phần đã tạm ứng. Quyết định có hiệu lực thi hành ngay."
+    },
+    {
+        "courtOfLaw": "Không rõ",
+        "file": "document (2)",
+        "idLawDocument": "document (2)",
+        "rawData": [
+            {
+                "type": "cause-of-action",
+                "context": "Khiếu kiện quyết định hành chính trong lĩnh vực quản lý đất đai, cụ thể là yêu cầu hủy Giấy chứng nhận quyền sử dụng đất đã cấp và hủy phần chỉnh lý biến động chuyển nhượng quyền sử dụng đất."
+            },
+            {
+                "type": "summary",
+                "context": "Bản án phúc thẩm bác kháng cáo của ông Đinh Văn H3 và bà Mai Thị T4, giữ nguyên bản án sơ thẩm hủy Giấy chứng nhận quyền sử dụng đất đã cấp cho ông Trần Ngọc C2 và việc chuyển nhượng cho ông Đinh Văn H3, bà Mai Thị T4. Tòa án xác định thửa đất có nguồn gốc là đất nghĩa địa của tộc Trần, việc cấp Giấy chứng nhận và chuyển nhượng là không đúng pháp luật. Quyền lợi của ông Đinh Văn H3 và bà Mai Thị T4 có thể được xem xét trong vụ án dân sự khác."
+            },
+            {
+                "type": "facts",
+                "context": [
+                    "Người khởi kiện cho rằng thửa đất có nguồn gốc là đất nghĩa địa của tộc Trần, ông Trần Ngọc C2 chỉ là người đứng tên quản lý và kê khai, không phải chủ sử dụng hợp pháp.",
+                    "UBND thành phố T cấp Giấy chứng nhận quyền sử dụng đất cho ông Trần Ngọc C2, sau đó Sở Tài nguyên và Môi trường tỉnh T8 cấp đổi Giấy chứng nhận cho ông Trần Ngọc C2.",
+                    "Ông Trần Ngọc C2 chuyển nhượng thửa đất cho ông Đinh Văn H3 và bà Mai Thị T4, được Chi nhánh Văn phòng Đ1 chỉnh lý biến động.",
+                    "Trên thửa đất có nhiều mồ mả của gia tộc.",
+                    "Bản án sơ thẩm chấp nhận yêu cầu khởi kiện, hủy các Giấy chứng nhận và việc chỉnh lý biến động.",
+                    "Người có quyền lợi, nghĩa vụ liên quan ông Đinh Văn H3 và bà Mai Thị T4 kháng cáo bản án sơ thẩm."
+                ]
+            },
+            {
+                "type": "legal-relations",
+                "context": [
+                    "Quan hệ pháp luật hành chính giữa người khởi kiện và các cơ quan hành chính (Sở T8, Văn phòng Đ, UBND thành phố T).",
+                    "Quan hệ pháp luật dân sự về chuyển nhượng quyền sử dụng đất giữa ông Trần Ngọc C2 và ông Đinh Văn H3, bà Mai Thị T4.",
+                    "Quan hệ pháp luật tố tụng hành chính giữa các đương sự trong vụ án phúc thẩm."
+                ]
+            },
+            {
+                "type": "articles",
+                "context": [
+                    "Điều 3, Điều 30, Điều 32, Điều 116 Luật Tố tụng hành chính 2015",
+                    "Điều 49, Điều 50 Luật Đất đai 2003",
+                    "Nghị định 84/2007/NĐ-CP",
+                    "Nghị quyết số 326/2016/UBTVQH14",
+                    "Điều 123, 129, 133, 503 Bộ luật Dân sự",
+                    "Điều 106 Luật Đất đai",
+                    "Điều 34 Bộ luật Tố tụng dân sự",
+                    "Điều 162 Luật Đất đai",
+                    "Điều 17, Điều 18 Thông tư số 23/2014/TT-BTNMT",
+                    "Điều 61 Nghị định số 43/2014/NĐ-CP",
+                    "Điều 241 Luật Tố tụng hành chính"
+                ]
+            }
+        ],
+        "summary": "Nguyên đơn khởi kiện yêu cầu hủy Giấy chứng nhận quyền sử dụng đất (GCNQSDĐ) và việc chỉnh lý biến động chuyển nhượng quyền sử dụng đất, cho rằng thửa đất có nguồn gốc là đất nghĩa địa của gia tộc. Bị đơn khẳng định quy trình cấp GCNQSDĐ và chỉnh lý biến động là đúng pháp luật. Người có quyền lợi, nghĩa vụ liên quan (ông Đinh Văn H3, bà Mai Thị T4) cho rằng họ nhận chuyển nhượng ngay tình khi thửa đất đã có GCNQSDĐ. Tòa án cấp sơ thẩm chấp nhận yêu cầu của nguyên đơn. Tòa án cấp phúc thẩm nhận định việc cấp GCNQSDĐ cho ông Trần Ngọc C2 là sai quy định, do đó việc chuyển nhượng cho ông Đinh Văn H3 và bà Mai Thị T4 cũng không hợp pháp. Tòa án phúc thẩm bác kháng cáo, giữ nguyên bản án sơ thẩm."
+    },
+    {
+        "courtOfLaw": "Không rõ",
+        "file": "ban_an_phuc_tham_5",
+        "idLawDocument": "ban_an_phuc_tham_5",
+        "rawData": [
+            {
+                "type": "cause-of-action",
+                "context": "Tranh chấp hợp đồng thuê khoán tài sản, tranh chấp hợp đồng chuyển nhượng quyền sử dụng đất và tài sản gắn liền với đất."
+            },
+            {
+                "type": "summary",
+                "context": "Bản án phúc thẩm giữ nguyên bản án sơ thẩm, bác kháng cáo của bị đơn. Tòa buộc bị đơn trả lại 3.894m2 đất và tài sản trên đất cho nguyên đơn, đồng thời nguyên đơn phải thanh toán cho bị đơn giá trị tài sản do bị đơn tạo dựng và tiền bồi thường do chấm dứt hợp đồng thuê khoán trước thời hạn. Yêu cầu phản tố của bị đơn về việc hủy hợp đồng chuyển nhượng và yêu cầu nguyên đơn chuyển nhượng đất bị bác bỏ."
+            },
+            {
+                "type": "facts",
+                "context": [
+                    "Nguyên đơn giao khoán vườn cà phê cho bị đơn từ năm 2016-2020.",
+                    "Hết thời hạn thuê khoán, bị đơn không trả lại toàn bộ diện tích đất và tài sản trên đất cho nguyên đơn.",
+                    "Nguyên đơn yêu cầu bị đơn trả lại 3.894m2 đất và tài sản trên đất.",
+                    "Bị đơn yêu cầu hủy hợp đồng chuyển nhượng quyền sử dụng đất giữa nguyên đơn và người thứ ba, đồng thời yêu cầu nguyên đơn chuyển nhượng 3.894m2 đất cho bị đơn."
+                ]
+            },
+            {
+                "type": "legal-relations",
+                "context": [
+                    "Quan hệ hợp đồng thuê khoán tài sản giữa nguyên đơn và bị đơn.",
+                    "Quan hệ hợp đồng chuyển nhượng quyền sử dụng đất giữa nguyên đơn và người thứ ba.",
+                    "Quan hệ tranh chấp quyền sử dụng đất và tài sản gắn liền với đất giữa nguyên đơn và bị đơn."
+                ]
+            },
+            {
+                "type": "articles",
+                "context": [
+                    "Điều 116, 117, 118, 119, 275, 278, 280, 351, 357, 364, 410, 468, 483, 484, 485, 486, 487, 488, 489, 490, 492, 493, 500, 501, 502, 503, 688 Bộ luật dân sự năm 2015",
+                    "Điều 167, 168, 169 Luật đất đai năm 2013",
+                    "Nghị quyết số 326/2016/UBTVQH14 ngày 30-12-2016"
+                ]
+            }
+        ],
+        "summary": "Bản án phúc thẩm giữ nguyên bản án sơ thẩm, bác kháng cáo của bị đơn. Tòa buộc bị đơn trả lại 3.894m2 đất và tài sản trên đất cho nguyên đơn, đồng thời nguyên đơn phải thanh toán cho bị đơn giá trị tài sản do bị đơn tạo dựng và tiền bồi thường do chấm dứt hợp đồng thuê khoán trước thời hạn. Yêu cầu phản tố của bị đơn về việc hủy hợp đồng chuyển nhượng và yêu cầu nguyên đơn chuyển nhượng đất bị bác bỏ."
+    }
+]

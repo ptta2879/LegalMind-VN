@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+
+<!--
+  Copyright 2026 Pham Thai Thien An
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch Job Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/tailwind.css">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+        .navbar-brand i {
+            font-size: 1.4rem;
+        }
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            transition: transform 0.15s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        .stat-card .card-body {
+            padding: 1.25rem;
+        }
+        .stat-card .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+        .stat-card .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6c757d;
+        }
+        .table-container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        .table-container .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #495057;
+            padding: 12px 16px;
+            white-space: nowrap;
+        }
+        .table tbody td {
+            padding: 12px 16px;
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        .badge-status {
+            font-size: 0.78rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .btn-action {
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+        .file-tag {
+            display: inline-block;
+            background: #e9ecef;
+            color: #495057;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            margin: 1px 2px;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .time-cell {
+            font-size: 0.82rem;
+            white-space: nowrap;
+            color: #6c757d;
+        }
+        .auto-refresh-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: #adb5bd;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+        #submitJobModal .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-radius: 12px 12px 0 0;
+        }
+        #submitJobModal .modal-content {
+            border: none;
+            border-radius: 12px;
+        }
+        #submitJobModal .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        .toast-container {
+            z-index: 1100;
+        }
+        .detail-row {
+            background-color: #fafbfc !important;
+        }
+        .detail-row td {
+            padding: 16px 24px !important;
+        }
+        .detail-content {
+            font-size: 0.85rem;
+        }
+        .detail-content .detail-label {
+            font-weight: 600;
+            color: #495057;
+            min-width: 120px;
+            display: inline-block;
+        }
+        .detail-content .detail-value {
+            color: #6c757d;
+        }
+        #paginationContainer {
+            font-size: 0.9rem;
+        }
+        #paginationContainer .pagination .page-link {
+            border-radius: 6px;
+            margin: 0 2px;
+            min-width: 32px;
+            text-align: center;
+        }
+        #paginationContainer .pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+        }
+        .pagination-info strong {
+            color: #495057;
+        }
+        /* File pagination inside detail rows */
+        .detail-row .pagination .page-link {
+            border-radius: 6px;
+            margin: 0 2px;
+            min-width: 28px;
+            text-align: center;
+            padding: 2px 8px;
+            font-size: 0.78rem;
+        }
+        .detail-row .pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+            <i class="bi bi-gear-wide-connected"></i>
+            <span>Batch Job Dashboard</span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/index.html" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-arrow-left"></i> ChromaDB Tester
+            </a>
+            <div class="auto-refresh-toggle">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="autoRefreshToggle" checked>
+                    <label class="form-check-label text-white small" for="autoRefreshToggle">Auto Refresh</label>
+                </div>
+                <select id="refreshInterval" class="form-select form-select-sm bg-transparent text-white border-light" style="width: 80px;">
+                    <option value="5000" class="text-dark">5s</option>
+                    <option value="10000" class="text-dark" >10s</option>
+                    <option value="30000" class="text-dark">30s</option>
+                    <option value="60000" class="text-dark" selected>60s</option>
+                    <option value="120000" class="text-dark" selected>2m</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4" id="statsRow">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-list-task"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Total Jobs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="statCompleted">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-play-circle"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="statRunning">0</div>
+                        <div class="stat-label">Running</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="statFailed">0</div>
+                        <div class="stat-label">Failed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="mb-0 text-secondary">
+                <i class="bi bi-table me-1"></i> List Jobs
+            </h5>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="loadJobs()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#submitJobModal">
+                <i class="bi bi-plus-lg"></i> Submit New Job
+            </button>
+        </div>
+    </div>
+
+    <!-- Jobs Table -->
+    <div class="table-container shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover" id="jobsTable">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;"></th>
+                        <th>#ID</th>
+                        <th>Job Name</th>
+                        <th>Status</th>
+                        <th>Files</th>
+                        <th>Created</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="jobsBody">
+                    <!-- populated by JS -->
+                </tbody>
+            </table>
+        </div>
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state d-none">
+            <i class="bi bi-inbox"></i>
+            <p class="mb-0">No job found</p>
+            <small>Submit a new job to get started</small>
+        </div>
+        <!-- Loading State -->
+        <div id="loadingState" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-muted mt-2 mb-0">Loading job...</p>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div id="paginationContainer" class="d-none mt-3 px-1"></div>
+
+</div>
+
+<!-- Submit Job Modal -->
+<div class="modal fade" id="submitJobModal" tabindex="-1" aria-labelledby="submitJobModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="submitJobModalLabel">
+                    <i class="bi bi-send-plus me-2"></i>Submit New Job
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="submitJobForm">
+                    <div class="mb-3">
+                        <label for="jobSelection" class="form-label fw-semibold">
+                            Select Job <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="jobSelection">
+                            <option value="" disabled selected>-- Choose a job --</option>
+                            <option value="scanPdfFile">Scan PDF File</option>
+                            <option value="embeddingJob">Embedding Job</option>
+                        </select>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Select a job type to execute.
+                        </div>
+                                <!-- Execution ID field, only for Embedding Job -->
+                                <div class="mt-3 d-none" id="executionIdGroup">
+                                    <label for="executionId" class="form-label fw-semibold">
+                                        Execution ID <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="executionId" placeholder="Enter Execution ID">
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        Required only for Embedding Job.
+                                    </div>
+                                </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="btnSubmitJob" onclick="submitJob()">
+                    <i class="bi bi-send me-1"></i>Submit Job
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div id="toastNotification" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="toastBody">
+                <!-- message -->
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Stop Modal -->
+<div class="modal fade" id="confirmStopModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning bg-opacity-10">
+                <h6 class="modal-title"><i class="bi bi-exclamation-triangle me-1 text-warning"></i> Confirm Stop</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to stop job execution <strong id="stopExecId"></strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-sm btn-warning" id="btnConfirmStop">Stop Job</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Restart Modal -->
+<div class="modal fade" id="confirmRestartModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-info bg-opacity-10">
+                <h6 class="modal-title"><i class="bi bi-arrow-repeat me-1 text-info"></i> Confirm Restart</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to restart job execution <strong id="restartExecId"></strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-sm btn-info text-white" id="btnConfirmRestart">Restart Job</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Dashboard JS -->
+<script src="dashboard.js"></script>
+</body>
+</html>
+

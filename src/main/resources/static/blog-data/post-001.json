@@ -1,0 +1,12 @@
+{
+  "id": "001",
+  "title": "Khởi đầu dự án: Xây dựng hệ thống RAG cho phân tích pháp luật",
+  "slug": "khoi-dau-du-an-rag-phap-luat",
+  "date": "2025-01-10",
+  "author": "Huỳnh Xuân An",
+  "tags": ["RAG", "Java", "Spring Boot", "LLM", "pháp luật"],
+  "summary": "Ý tưởng ban đầu xuất phát từ một bài toán thực tế: cần tra cứu văn bản pháp luật Việt Nam nhanh chóng và chính xác mà không cần phải đọc toàn bộ bộ luật. Bài viết này ghi lại những bước đầu tiên của hành trình xây dựng hệ thống.",
+  "coverImage": "../image/cover-01.png",
+  "readTime": 5,
+  "content": "<h2>Bài toán ban đầu</h2><p>Khi làm việc với các văn bản pháp luật Việt Nam, việc tìm kiếm một điều khoản cụ thể giữa hàng trăm nghị định, thông tư, luật... là cực kỳ tốn thời gian. Tìm kiếm từ khóa thông thường thường không hiểu được ngữ nghĩa, dẫn đến kết quả nhiễu hoặc bỏ sót.</p><h2>Tại sao chọn RAG?</h2><p>RAG (Retrieval-Augmented Generation) là kiến trúc kết hợp giữa tìm kiếm ngữ nghĩa và sinh văn bản từ LLM. Thay vì fine-tune một mô hình lớn tốn kém, RAG cho phép inject context động từ knowledge base vào prompt, giúp LLM trả lời dựa trên dữ liệu thực tế.</p><h2>Tech stack lựa chọn</h2><ul><li><strong>Spring Boot 3.x</strong> — Backend quen thuộc, hệ sinh thái phong phú</li><li><strong>Spring AI</strong> — Abstraction layer cho LLM và vector store</li><li><strong>PostgreSQL + pgvector</strong> — Lưu trữ vector embedding ngay trong DB quen dùng</li><li><strong>OpenAI / Gemini</strong> — LLM provider có thể switch linh hoạt</li></ul><h2>Mục tiêu phiên bản 1</h2><p>Upload văn bản pháp luật dạng PDF, tự động chunking và embedding, sau đó cho phép người dùng đặt câu hỏi bằng tiếng Việt tự nhiên và nhận được câu trả lời có dẫn nguồn cụ thể.</p>"
+}

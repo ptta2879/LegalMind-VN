@@ -1,0 +1,79 @@
+<!--
+  Copyright 2026 Pham Thai Thien An
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chat — Chroma/AI Chat</title>
+  <style>
+    body{font-family:Inter, Arial, sans-serif;background:#f4f6fb;color:#222;margin:0;padding:0}
+    .container{max-width:900px;margin:28px auto;background:#fff;border-radius:8px;padding:18px;box-shadow:0 6px 18px rgba(20,24,40,0.08)}
+    .header{display:flex;align-items:center;justify-content:space-between}
+    .header h1{font-size:18px;margin:0}
+    .chat-window{height:520px;overflow:auto;border:1px solid #e6e9f2;border-radius:6px;padding:12px;background:#fafbff}
+    .message{margin:10px 0;display:flex}
+    .message .bubble{padding:10px 12px;border-radius:10px;max-width:78%}
+    .message.user{justify-content:flex-end}
+    .message.user .bubble{background:#667eea;color:#fff;border-bottom-right-radius:2px}
+    .message.bot{justify-content:flex-start}
+    .message.bot .bubble{background:#eef2ff;color:#0b1220;border-bottom-left-radius:2px}
+    .controls{display:flex;gap:8px;margin-top:12px}
+    .controls input[type=text]{flex:1;padding:10px;border:1px solid #dbe3ff;border-radius:6px}
+    .controls button{padding:10px 14px;border-radius:6px;border:0;background:#667eea;color:#fff;cursor:pointer}
+    .meta{margin-top:10px;color:#6b7280;font-size:13px}
+    .small{font-size:12px;color:#94a3b8}
+    .status{display:inline-block;padding:4px 8px;border-radius:999px;background:#f1f5f9;color:#334155;margin-left:8px}
+    .session-row{display:flex;gap:8px;align-items:center}
+    .btn-ghost{background:#fff;border:1px solid #d1d5db;color:#111;padding:8px 10px;border-radius:6px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>AI Chat</h1>
+      <div>
+        <span class="small">WebSocket: <span id="wsStatus" class="status">disconnected</span></span>
+      </div>
+    </div>
+
+    <div style="margin-top:12px" class="session-row">
+      <label class="small">Session ID</label>
+      <input id="sessionIdInput" type="text" class="small" style="padding:6px 8px;border:1px solid #e6eefb;border-radius:6px;width:360px"/>
+      <button id="btnCopySession" class="btn-ghost">Copy</button>
+      <button id="btnNewSession" class="btn-ghost">New</button>
+    </div>
+
+    <div id="chatWindow" class="chat-window" aria-live="polite" aria-atomic="false"></div>
+
+    <div class="controls">
+      <input id="messageInput" type="text" placeholder="Type your question about law / documents..." />
+      <button id="sendBtn">Send</button>
+    </div>
+
+    <div class="meta">
+      <span>Messages are sent to /app/search.ask and server publishes responses to /topic/chat/{sessionId}.</span>
+    </div>
+  </div>
+
+  <!-- SockJS and STOMP -->
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  <script src="/chat.js"></script>
+</body>
+</html>
+

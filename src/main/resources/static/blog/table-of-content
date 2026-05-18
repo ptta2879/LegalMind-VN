@@ -1,0 +1,26 @@
+6. Bài toán: luật sư/ thẩm phán có hồ sơ vụ việc hiện tại và muốn tìm hiểu xem, trong cơ sở 
+dữ liệu bản án có bản án nào tương tự hay không.
+Khi tìm được bản án tương tự, sẽ có nhiều thứ để tham khảo như: hướng lập luận của tòa án,
+phán quyết dựa trên lập luận đó, từ đó đưa ra hướng đi cho vụ việc đang tiếp nhận
+
+7. Breakdown yêu cầu dự án
+Tương tự: là cái gì tương tự cái gì?
+Làm sao so sánh 2 hồ sơ pháp lí (là hồ sơ vụ việc đang tiếp nhận và bản án đã công bố)
+
+Sau khi break down yêu cầu về bussiness thì dùng phương thức/ công nghệ gì để triển khai
+
+tốt rồi, giờ tôi muốn bắt đầu viết về cách implement , tức là phần kĩ thuật . 
+trước tiên hãy hình dung những việc cần làm sắp tới, chỉ dừng ở mức liệt kê ra vấn đề 
+
+8. Blog số 8
+1. Phải crawling bản án từ các bản án được toàn án công khai
+các vấn đề: có 2 triệu bản án, việc crawling có phức tạp không, crawling xong lưu vào đâu
+
+2. Phải có chiến lượng chunking các bản án
+các bản án là pdf thì cần làm gì trước khi chunking
+
+3. Làm sao để embedding, chọn vector DB gì
+nên embedding 1 phần hay tất cả bản án
+
+4. làm sao để search, làm sao để đánh giá và cải tiến kết quả search
+làm sao biết kết quả đang trả ra là tốt nhất hay chưa

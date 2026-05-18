@@ -1,0 +1,12 @@
+{
+  "id": "002",
+  "title": "Thiết kế kiến trúc: Từ PDF thô đến vector embedding",
+  "slug": "thiet-ke-kien-truc-pdf-den-vector",
+  "date": "2025-01-25",
+  "author": "Huỳnh Xuân An",
+  "tags": ["Architecture", "Embedding", "pgvector", "chunking", "PDF"],
+  "summary": "Bài toán chunking văn bản pháp luật khác với văn bản thông thường. Một điều luật có thể liên kết chéo với nhiều điều khác — cần chiến lược chunking thông minh để không mất ngữ cảnh.",
+  "coverImage": "../image/cover-02.png",
+  "readTime": 8,
+  "content": "<h2>Sơ đồ luồng xử lý</h2><p>Toàn bộ pipeline được thiết kế theo 3 giai đoạn chính: <strong>Ingestion → Indexing → Retrieval</strong>.</p><h2>Giai đoạn Ingestion</h2><p>Văn bản pháp luật được upload dạng PDF. Spring AI cung cấp <code>TikaDocumentReader</code> để extract text thuần túy. Tuy nhiên, PDF pháp luật thường có bảng biểu phức tạp nên cần xử lý thêm với PDFBox để giữ cấu trúc bảng.</p><h2>Chiến lược Chunking</h2><p>Sau nhiều thử nghiệm, tôi chọn <strong>recursive character splitting</strong> với chunk size 512 tokens, overlap 64 tokens. Đặc biệt quan trọng: mỗi chunk được gắn metadata gồm tên văn bản, số điều, chương — để khi retrieve có thể hiển thị nguồn chính xác.</p><pre><code>DocumentSplitter splitter = new TokenTextSplitter(512, 64);\nList&lt;Document&gt; chunks = splitter.split(documents);</code></pre><h2>Embedding và lưu trữ</h2><p>Mỗi chunk được embed bằng <code>text-embedding-3-small</code> của OpenAI (1536 dims) rồi lưu vào PostgreSQL với extension pgvector. Index HNSW giúp tìm kiếm ANN cực nhanh dù có hàng chục nghìn vector.</p><h2>Bài học rút ra</h2><p>Chunk quá nhỏ thì mất ngữ cảnh, chunk quá lớn thì noise nhiều và tốn token khi đưa vào LLM. 512 tokens với overlap là điểm cân bằng tốt cho văn bản pháp luật tiếng Việt.</p>"
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+
+<!--
+  Copyright 2026 Pham Thai Thien An
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dev Blog — RAG Pháp Luật</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link id="style-sheet" rel="stylesheet" href="style1.css">
+</head>
+<body class="style1" id="blog-body">
+
+  <header class="blog-header">
+    <h1>⚖️ Dev Blog — <span>RAG Pháp Luật</span></h1>
+    <p>Ghi chép hành trình xây dựng hệ thống phân tích văn bản pháp luật bằng AI</p>
+  </header>
+
+  <div class="style-switcher">
+    <button class="style-btn active" onclick="switchStyle('style1', this)">◈ Timeline</button>
+    <button class="style-btn" onclick="switchStyle('style2', this)">⊞ Magazine</button>
+  </div>
+
+  <div class="blog-container">
+    <!-- Style 1: Timeline -->
+    <div id="view-style1" class="post-timeline">
+      <div id="posts-s1"></div>
+    </div>
+
+    <!-- Style 2: Card Grid -->
+    <div id="view-style2" class="post-grid" style="display:none">
+      <div id="posts-s2"></div>
+    </div>
+  </div>
+
+  <footer class="blog-footer">
+    <p>© 2025 Huỳnh Xuân An · Xây dựng với Spring Boot + Spring AI + pgvector</p>
+  </footer>
+
+  <script>
+    const POST_FILES = [
+      '../blog-data/post-006.json',
+      '../blog-data/post-007.json',
+      '../blog-data/post-008.json',
+      '../blog-data/post-009.json',
+      '../blog-data/post-010.json',
+      '../blog-data/post-011.json',
+      '../blog-data/post-012.json',
+    ];
+
+    let allPosts = [];
+    let currentStyle = 'style1';
+
+    function formatDate(dateStr) {
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('vi-VN', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    function renderStyle1(posts) {
+      const container = document.getElementById('posts-s1');
+      container.innerHTML = posts.map(p => `
+        <div class="post-item" onclick="goToPost('${p.id}')">
+          <div class="post-date">${formatDate(p.date)}</div>
+          <a class="post-title" href="post.html?id=${p.id}">${p.title}</a>
+          <p class="post-summary">${p.summary}</p>
+          <div class="post-tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          <div class="read-time">⏱ ${p.readTime} phút đọc</div>
+        </div>
+      `).join('');
+    }
+
+    function renderStyle2(posts) {
+      const container = document.getElementById('posts-s2');
+      container.innerHTML = posts.map((p, i) => `
+        <div class="post-card" onclick="goToPost('${p.id}')">
+          <div class="card-number">0${i + 1}</div>
+          <div class="post-date">${formatDate(p.date)}</div>
+          <a class="post-title" href="post.html?id=${p.id}">${p.title}</a>
+          <p class="post-summary">${p.summary}</p>
+          <div class="post-tags">${p.tags.slice(0, 3).map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          <div class="card-footer">
+            <span class="read-time">⏱ ${p.readTime} phút</span>
+            <span class="read-more">Đọc tiếp →</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function goToPost(id) {
+      window.location.href = `post.html?id=${id}&style=${currentStyle}`;
+    }
+
+    function switchStyle(style, btn) {
+      currentStyle = style;
+      document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const body = document.getElementById('blog-body');
+      body.className = style;
+
+      document.getElementById('style-sheet').href = `${style}.css`;
+
+      document.getElementById('view-style1').style.display = style === 'style1' ? '' : 'none';
+      document.getElementById('view-style2').style.display = style === 'style2' ? '' : 'none';
+
+      localStorage.setItem('blog-style', style);
+    }
+
+    async function loadPosts() {
+      const results = await Promise.all(
+        POST_FILES.map(f => fetch(f).then(r => r.json()).catch(() => null))
+      );
+      allPosts = results.filter(Boolean).sort((a, b) => new Date(b.date) - new Date(a.date));
+      renderStyle1(allPosts);
+      renderStyle2(allPosts);
+    }
+
+    // Restore saved style
+    const saved = localStorage.getItem('blog-style') || 'style1';
+    if (saved !== 'style1') {
+      document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.querySelector(`.style-btn:nth-child(${saved === 'style2' ? 2 : 1})`);
+        if (btn) switchStyle(saved, btn);
+      });
+    }
+
+    loadPosts();
+  </script>
+</body>
+</html>

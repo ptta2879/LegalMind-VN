@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "LawAssist – Tra cứu pháp lý",
+  "version": "1.0.0",
+  "description": "Tra cứu án lệ, tìm kiếm văn bản pháp luật và phân tích nội dung pháp lý trực tiếp trên trình duyệt.",
+
+  "icons": {
+    "16":  "icons/icon16.png",
+    "48":  "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LawAssist",
+    "default_icon": {
+      "16":  "icons/icon16.png",
+      "48":  "icons/icon48.png"
+    }
+  },
+
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://your-legal-site.example.com/*",
+        "https://your-legal-site.example.com:8080/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+
+  "host_permissions": [
+    "https://your-legal-site.example.com/*",
+    "https://your-legal-site.example.com:8080/*"
+  ],
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

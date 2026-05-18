@@ -1,0 +1,135 @@
+spring:
+  application:
+    name: LegalMind-VN
+  threads:
+    virtual:
+      enabled: true
+  # MariaDB datasource configuration
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:}
+    username: ${SPRING_DATASOURCE_USERNAME:}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.mariadb.jdbc.Driver}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 20
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+  # Spring Batch configuration
+  batch:
+    job:
+      enabled: false  # Enable batch job auto-run on startup (set to false if you want manual trigger)
+    jdbc:
+      initialize-schema: never  # Initialize batch database schema on startup
+  jpa:
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MariaDBDialect
+        format_sql: true
+        show_sql: ${SPRING_JPA_SHOW_SQL:true}
+    open-in-view: false
+    show-sql: ${SPRING_JPA_SHOW_SQL:true}
+  quartz:
+    job-store-type: jdbc
+    auto-startup: true
+    jdbc:
+      initialize-schema: always
+
+server:
+  port: ${SERVER_PORT:8080}
+
+# Actuator configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+  health:
+    defaults:
+      enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: Legal Document Assistant
+
+# Application configuration
+app:
+  document:
+    storage:
+      path: ${APP_DOCUMENT_STORAGE_PATH:}
+      chunk-path: ${APP_DOCUMENT_CHUNK_PATH:}
+      processed-path: ${APP_DOCUMENT_PROCESSED_PATH:}
+      completed-path: ${APP_DOCUMENT_COMPLETED_PATH:}
+      search-file-path: ${APP_SEARCH_FILE_PATH:}
+      txt-path: ${APP_DOCUMENT_TXT_PATH:}
+  embeddings:
+    path: ${APP_EMBEDDINGS_PATH:}
+    tokenizer: ${APP_EMBEDDINGS_TOKENIZER:}
+    stratergy: simple
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    base-url: ${OPENAI_BASE_URL:}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
+  gemini:
+    api-key: ${GEMINI_AI_KEY:}
+    base-url: ${GEMINI_BASE_URL:http://}
+    model: ${GEMINI_MODEL:gemini-2.5-flash-lite}
+  summary:
+    strategy: ${APP_SUMMARY_STRATEGY:simple}
+  setting:
+    improve-accuracy-default: ${APP_IMPROVE_ACCURACY_DEFAULT:false}
+  reranker:
+    path: ${APP_RERANKER_PATH:}
+    tokenizer: ${APP_RERANKER_TOKENIZER:}
+  rag:
+    vector-db:
+      max-result: ${APP_RAG_VECTOR_DB_MAX_RESULT:5}
+      max-score: ${APP_RAG_VECTOR_DB_MAX_SCORE:0.8}
+    scoring:
+      min-score: ${APP_RAG_SCORING_MIN_SCORE:0.8}
+  frontend:
+    url-target: ${FRONTEND_URL_TARGET:}
+# ChromaDB configuration
+chroma:
+  server:
+    url: ${CHROMA_SERVER_URL:}
+  collection-name: ${CHROMA_COLLECTION_NAME:}
+  tenant: ${CHROMA_TENANT:default_tenant}
+  database: ${CHROMA_DATABASE:default_database}
+  api-key: ${CHROMA_API_KEY:}
+
+# Batch Job configuration
+batch:
+  chunkSize: ${BATCH_CHUNK_SIZE:20}
+  maxPoolSize: ${BATCH_MAX_POOL_SIZE:5}
+  skipHeader: false
+  concurrency-limit: ${BATCH_CONCURRENCY_LIMIT:10}
+  grid-size: ${BATCH_GRID_SIZE:10}
+
+# Logging configuration
+logging:
+  level:
+    root: ${LOGGING_LEVEL_ROOT:INFO}
+    com.example.demo: ${LOGGING_LEVEL_APP:INFO}
+    org.springframework.batch: ${LOGGING_LEVEL_BATCH:DEBUG}
+    org.springframework.batch.item.database.JdbcPagingItemReader: DEBUG
+    org.springframework.jdbc.core.StatementCreatorUtils: TRACE
+    org.springframework.jdbc.core.JdbcTemplate: DEBUG
+  file:
+    name: ${LOGGING_FILE_NAME:logs/application.log}
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

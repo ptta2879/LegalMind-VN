@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+
+<!--
+  Copyright 2026 Pham Thai Thien An
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ Thống Phân Tích Pháp Luật</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@100;300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-box">
+      <h3 class="login-title">⚖️ Hệ Thống Phân Tích Pháp Luật</h3>
+      <p class="login-subtitle">Đăng nhập để tiếp tục</p>
+      <form id="login-form">
+        <label for="username">Tên đăng nhập</label>
+        <input type="text" id="username" placeholder="admin" value="admin">
+        <label for="password">Mật khẩu</label>
+        <input type="password" id="password" placeholder="••••••" value="123456">
+        <div id="login-error" class="login-error" style="display:none;">Sai tên đăng nhập hoặc mật khẩu!</div>
+        <button type="button" id="btn-login" class="button button-block">Đăng Nhập</button>
+      </form>
+      <p class="login-hint">Tài khoản mẫu: <strong>admin / 123456</strong></p>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP (hidden until login) ===== -->
+  <div id="main-app" class="app-wrapper" style="display:none;">
+
+    <!-- TOP BAR -->
+    <header class="h-[70px] mx-4 mt-4 px-6 flex items-center justify-between rounded-[1.5rem] bg-white/20 backdrop-blur-md border border-white/30 shadow-sm z-50">
+      <div class="flex items-center gap-4">
+        <button id="toggle-nav" class="p-2 rounded-xl bg-white/30 hover:bg-white/50 border border-white/40 text-slate-800 transition-colors focus:outline-none">
+          <i data-lucide="menu" class="h-6 w-6"></i>
+        </button>
+        <span class="text-[1.8rem] font-bold text-slate-800 tracking-wide flex items-center gap-2">
+          <i data-lucide="scale" class="h-6 w-6 text-sky-700"></i> Law Breakdown
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- User avatar with dropdown -->
+        <div class="relative" id="user-avatar-wrapper">
+          <button id="btn-user-avatar"
+            class="flex items-center gap-2.5 px-3 py-2 bg-white/30 backdrop-blur-[10px] border border-white/50 rounded-[14px] shadow-lg transition-all duration-200 ease-in-out hover:shadow-xl hover:scale-[1.02] active:scale-95 focus:outline-none"
+            aria-haspopup="true" aria-expanded="false">
+            <div id="user-avatar-initials"
+              class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-white font-bold text-[1.3rem] shadow-sm flex-shrink-0">
+              A
+            </div>
+            <span id="user-display" class="font-medium text-slate-700 text-[1.35rem]"></span>
+            <i data-lucide="chevron-down" class="h-4 w-4 text-slate-400" id="avatar-chevron"></i>
+          </button>
+          <!-- Dropdown Menu -->
+          <div id="user-dropdown"
+            class="hidden absolute right-0 top-full mt-2 w-52 rounded-[16px] bg-white/90 backdrop-blur-md border border-white/60 shadow-2xl z-[100] overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100/80">
+              <p class="m-0 text-[1.25rem] font-semibold text-slate-800" id="dropdown-user-name">Quản trị viên</p>
+              <p class="m-0 text-[1.1rem] text-slate-400 mt-0.5">Đã đăng nhập</p>
+            </div>
+            <button id="btn-logout"
+              class="w-full flex items-center gap-2.5 px-4 py-3 text-[1.3rem] text-red-500 hover:bg-red-50 transition-colors focus:outline-none font-medium">
+              <i data-lucide="log-out" class="h-4 w-4"></i>
+              Đăng xuất
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- BODY: SIDENAV + CONTENT -->
+    <div class="app-body">
+
+      <!-- LEFT NAV -->
+      <nav id="left-nav" class="left-nav collapsed relative isolate w-[260px] min-w-[260px] m-4 mr-0 p-4 rounded-[1.5rem] bg-white/15 backdrop-blur-lg border border-white/3 overflow-y-auto shadow-[0_10px_26px_rgba(15,23,42,0.1),inset_0_1px_0_rgba(255,255,255,0.58),inset_0_-1px_0_rgba(255,255,255,0.16),inset_14px_0_28px_rgba(255,120,180,0.12),inset_-14px_0_28px_rgba(120,190,255,0.14),inset_0_0_18px_rgba(255,255,255,0.22)] before:pointer-events-none before:absolute before:inset-[1px] before:rounded-[calc(1.5rem-1px)] before:shadow-[inset_0_1px_0_rgba(255,255,255,0.72),inset_0_0_0_1px_rgba(255,255,255,0.26),inset_0_-10px_20px_rgba(99,102,241,0.08)] after:pointer-events-none after:absolute after:inset-[2px] after:rounded-[calc(1.5rem-2px)] after:bg-[linear-gradient(135deg,rgba(255,255,255,0.55)_0%,rgba(255,255,255,0.18)_28%,rgba(255,255,255,0)_58%,rgba(129,140,248,0.08)_100%)] group-hover:scale-[1.02]">
+        <ul class="flex flex-col gap-1 list-none p-0 m-0">
+          <li><a href="#home" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-medium transition-colors" data-page="home"><i data-lucide="home" class="h-5 w-5 flex-shrink-0 text-sky-600"></i> Trang Chủ</a></li>
+          <li><a href="#cases" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-medium transition-colors " data-page="cases"><i data-lucide="folder-open" class="h-5 w-5 flex-shrink-0 text-sky-600"></i> Quản Lý Vụ Việc</a></li>
+          <li><a href="#search" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-medium transition-colors " data-page="search"><i data-lucide="search" class="h-5 w-5 flex-shrink-0 text-sky-600"></i> Tra Cứu & So Sánh</a></li>
+          <li><a href="#analysis" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-medium transition-colors " data-page="analysis"><i data-lucide="bar-chart-2" class="h-5 w-5 flex-shrink-0 text-sky-600"></i> Phân Tích</a></li>
+          <li><a href="#statistics" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-medium transition-colors " data-page="statistics"><i data-lucide="pie-chart" class="h-5 w-5 flex-shrink-0 text-sky-600"></i> Thống Kê</a></li>
+          <li><a href="#caserepo" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-medium transition-colors " data-page="caserepo"><i data-lucide="database" class="h-5 w-5 flex-shrink-0 text-sky-600"></i> Truy Xuất Kho Bản Án</a></li>
+          <li><a href="#settings" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-medium transition-colors " data-page="settings"><i data-lucide="settings" class="h-5 w-5 flex-shrink-0 text-sky-600"></i> Cài Đặt</a></li>
+        </ul>
+      </nav>
+
+      <!-- MAIN CONTENT AREA -->
+      <main id="main-content" class="main-content">
+        <!-- Pages rendered here by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- NAV UNLOCK MODAL -->
+  <div id="nav-unlock-modal" class="fixed inset-0 z-[300] flex items-center justify-center pointer-events-none invisible opacity-0" style="transition:opacity 180ms ease,visibility 180ms ease;">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" id="nav-unlock-overlay"></div>
+    <div class="relative z-10 w-[min(92vw,400px)] rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.28)] overflow-hidden">
+      <div class="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-sky-50 via-cyan-50 to-blue-50 px-5 py-4">
+        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-sky-100">
+          <i data-lucide="lock" class="h-4 w-4 text-sky-600"></i>
+        </div>
+        <h3 class="m-0 text-base font-bold text-slate-900">Menu điều hướng</h3>
+        <button id="btn-nav-unlock-cancel" class="ml-auto flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus:outline-none">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="px-5 py-5">
+        <p class="m-0 mb-4 text-sm text-slate-600">Các tính năng khác đang được hoàn thiện, nhập mật mã để hiện left menu.</p>
+        <input id="nav-unlock-input" type="password" placeholder="Nhập mật mã..." autocomplete="off"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100">
+        <p id="nav-unlock-error" class="m-0 mt-2 hidden text-sm font-medium text-red-500">Mật mã không đúng, vui lòng thử lại.</p>
+        <div class="mt-4 flex gap-2 justify-end">
+          <button id="btn-nav-unlock-cancel2" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 focus:outline-none">Hủy</button>
+          <button id="btn-nav-unlock-confirm" class="rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 focus:outline-none">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/mockApi.js"></script>
+  <script src="js/config.js"></script>
+  
+  <!-- Core modules -->
+  <script src="js/common.js"></script>
+  <script src="js/router.js"></script>
+  
+  <!-- Page modules -->
+  <script src="js/pages/home.js"></script>
+  <script src="js/pages/cases.js"></script>
+  <script src="js/pages/search.js"></script>
+  <script src="js/pages/comparison.js"></script>
+  <script src="js/pages/predict.js"></script>
+  <script src="js/pages/analysis.js"></script>
+  <script src="js/pages/strategy.js"></script>
+  <script src="js/pages/documents.js"></script>
+  <script src="js/pages/timeline.js"></script>
+  <script src="js/pages/simulation.js"></script>
+  <script src="js/pages/statistics.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/pages/caserepo.js"></script>
+  
+  <!-- Main application -->
+  <script src="js/main.js"></script>
+</body>
+</html>

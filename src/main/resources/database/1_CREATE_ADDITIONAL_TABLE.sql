@@ -1,0 +1,157 @@
+-- Copyright 2026 Pham Thai Thien An
+--
+-- Licensed under the Apache License, Version 2.0 (the "License");
+-- you may not use this file except in compliance with the License.
+-- You may obtain a copy of the License at
+--
+--     https://www.apache.org/licenses/LICENSE-2.0
+--
+-- Unless required by applicable law or agreed to in writing, software
+-- distributed under the License is distributed on an "AS IS" BASIS,
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-- See the License for the specific language governing permissions and
+-- limitations under the License.
+
+-- CATEGORIES definition
+
+CREATE TABLE `CATEGORIES` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `NAME` varchar(255) NOT NULL,
+  `SLUG` varchar(255) NOT NULL,
+  `DESCRIPTION` text DEFAULT NULL,
+  `STATUS` tinyint(1) DEFAULT 1 COMMENT '1: Active, 0: Inactive',
+  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `DEFAULT_ENABLE_YN` varchar(1) DEFAULT 'Y',
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `SLU_UNIQUE` (`SLUG`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+
+-- CATEGORIES_DETAIL definition
+
+CREATE TABLE `CATEGORIES_DETAIL` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `CATEGORY_ID` int(11) NOT NULL,
+  `SCREEN_LABEL` varchar(255) NOT NULL,
+  `PROMPT_RESCORING` varchar(500) NOT NULL,
+  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+
+-- CATEGORIES_TYPE definition
+
+CREATE TABLE `CATEGORIES_TYPE` (
+  `ID` int(11) NOT NULL AUTO_INCREMENT,
+  `CATEGORY_ID` int(11) NOT NULL,
+  `TYPE` varchar(255) NOT NULL,
+  `CREATED_AT` timestamp NOT NULL DEFAULT current_timestamp(),
+  `UPDATED_AT` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+
+-- GEMINI_BATCH definition
+
+CREATE TABLE `GEMINI_BATCH` (
+  `ID` bigint(20) NOT NULL,
+  `GOOGLE_ID` varchar(255) NOT NULL,
+  `BATCH_NAME` varchar(250) NOT NULL,
+  `STATUS` varchar(50) NOT NULL,
+  `SUBMIT_AT` datetime(6) DEFAULT NULL,
+  `COMMIT_AT` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `GEMINI_BATCH_pk` (`GOOGLE_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+
+-- PROMPT_TEMPLATES definition
+
+CREATE TABLE `PROMPT_TEMPLATES` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `SYSTEM_PROMPT` varchar(2000) DEFAULT NULL,
+  `USER_MESSAGE` mediumtext DEFAULT NULL,
+  `STATUS` tinyint(1) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `PROMPT_TEMPLATES_id_index` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+
+-- SCREEN_SETTINGS definition
+
+CREATE TABLE `SCREEN_SETTINGS` (
+  `ID` bigint(20) NOT NULL AUTO_INCREMENT,
+  `SCREEN_NAME` varchar(100) NOT NULL COMMENT 'Tên màn hình (ví dụ: Retrieval, Home)',
+  `CONFIG_DATA` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'Chứa toàn bộ context/config của trang dưới dạng JSON' CHECK (json_valid(`CONFIG_DATA`)),
+  `LAST_MODIFY_BY` varchar(50) DEFAULT 'admin',
+  `UPDATED_AT` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `USER_ID` bigint(20) NOT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `SCREEN_NAME` (`SCREEN_NAME`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+
+-- SUMMARY_FILES definition
+
+CREATE TABLE `SUMMARY_FILES` (
+  `ID` bigint(20) NOT NULL,
+  `FILENAME` varchar(500) NOT NULL,
+  `STATUS` varchar(10) NOT NULL,
+  `MESSAGE` varchar(2500) DEFAULT NULL,
+  `GEMINI_ID` bigint(20) DEFAULT NULL,
+  `CREATE_TIME` datetime(6) DEFAULT NULL,
+  `LAST_UPDATED` datetime(6) DEFAULT NULL,
+  `SUMMARY_CONTEXT` longtext DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  KEY `SUMMARIZE_FILE_FK` (`GEMINI_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+
+-- BATCH_JOB_FILES definition
+
+CREATE TABLE `BATCH_JOB_FILES` (
+  `ID` bigint(20) NOT NULL AUTO_INCREMENT,
+  `FILENAME` varchar(250) DEFAULT NULL,
+  `STATUS` varchar(10) DEFAULT NULL,
+  `MESSAGE` varchar(2500) DEFAULT NULL,
+  `BATCH_JOB_INSTANCE_ID` bigint(20) DEFAULT NULL,
+  `CREATE_TIME` datetime(6) DEFAULT NULL,
+  `LAST_UPDATED` datetime(6) DEFAULT NULL,
+  `BATCH_JOB_EXECUTION_ID` bigint(20) DEFAULT NULL,
+  `SUMMARIZING_STATUS` varchar(50) DEFAULT NULL,
+  `GEMINI_BATCH_ID` bigint(20) DEFAULT NULL,
+  `TXT_STATUS` varchar(10) DEFAULT NULL,
+  `TXT_FILENAME` varchar(250) DEFAULT NULL,
+  `CASE_TYPE` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  KEY `BATCH_JOB_FILES_EXECUTION_FK` (`BATCH_JOB_EXECUTION_ID`),
+  KEY `BATCH_JOB_FILES_INSTANCE_FK` (`BATCH_JOB_INSTANCE_ID`),
+  KEY `BATCH_JOB_FILES_FILENAME_INDEX` (`FILENAME`),
+  KEY `BATCH_JOB_FILES_STATUS_INDEX` (`STATUS`),
+  CONSTRAINT `BATCH_JOB_FILES_EXECUTION_FK` FOREIGN KEY (`BATCH_JOB_EXECUTION_ID`) REFERENCES `BATCH_JOB_EXECUTION` (`JOB_EXECUTION_ID`),
+  CONSTRAINT `BATCH_JOB_FILES_INSTANCE_FK` FOREIGN KEY (`BATCH_JOB_INSTANCE_ID`) REFERENCES `BATCH_JOB_INSTANCE` (`JOB_INSTANCE_ID`)
+) ENGINE=InnoDB AUTO_INCREMENT=2046975 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+
+
+-- DOCUMENT_CHUNKS definition
+
+CREATE TABLE `DOCUMENT_CHUNKS` (
+  `ID` bigint(20) NOT NULL,
+  `SOURCE_FILE` varchar(250) NOT NULL,
+  `PAGE_START` int(11) DEFAULT NULL,
+  `PAGE_END` int(11) DEFAULT NULL,
+  `CHUNK_FILE_PATH` varchar(500) DEFAULT NULL,
+  `CHROMA_VECTOR_ID` varchar(100) DEFAULT NULL,
+  `STATUS` varchar(20) DEFAULT NULL,
+  `TOKEN_COUNT` int(11) DEFAULT NULL,
+  `CREATE_TIME` datetime(6) DEFAULT NULL,
+  `BATCH_JOB_FILE_ID` bigint(20) NOT NULL,
+  `LAST_UPDATED` datetime(6) DEFAULT NULL,
+  `CHUNK_FILE_NAME` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  KEY `DOCUMENT_CHUNKS_BATCH_JOB_FILES_FK` (`BATCH_JOB_FILE_ID`),
+  KEY `DOCUMENT_CHUNKS_SOURCE_FILE_INDEX` (`SOURCE_FILE`),
+  CONSTRAINT `DOCUMENT_CHUNKS_BATCH_JOB_FILES_FK` FOREIGN KEY (`BATCH_JOB_FILE_ID`) REFERENCES `BATCH_JOB_FILES` (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;

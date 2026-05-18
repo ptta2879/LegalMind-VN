@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+
+<!--
+  Copyright 2026 Pham Thai Thien An
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài viết — Dev Blog RAG</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link id="style-sheet" rel="stylesheet" href="style1.css">
+</head>
+<body class="style1" id="blog-body">
+
+  <header class="blog-header">
+    <h1>⚖️ Dev Blog — <span>RAG Pháp Luật</span></h1>
+    <p>Ghi chép hành trình xây dựng hệ thống phân tích văn bản pháp luật bằng AI</p>
+  </header>
+
+  <div class="style-switcher">
+    <button class="style-btn active" id="btn-s1" onclick="switchStyle('style1', this)">◈ Timeline</button>
+    <button class="style-btn" id="btn-s2" onclick="switchStyle('style2', this)">⊞ Magazine</button>
+  </div>
+
+  <div id="post-content" class="post-detail">
+    <p style="color: var(--s1-muted, #888)">Đang tải bài viết...</p>
+  </div>
+
+  <footer class="blog-footer">
+    <p>© 2025 Huỳnh Xuân An · Xây dựng với Spring Boot + Spring AI + pgvector</p>
+  </footer>
+
+  <script>
+    const POST_FILES = {
+      '006': '../blog-data/post-006.json',
+      '007': '../blog-data/post-007.json',
+      '008': '../blog-data/post-008.json',
+      '009': '../blog-data/post-009.json',
+      '010': '../blog-data/post-010.json',
+      '011': '../blog-data/post-011.json',
+      '012': '../blog-data/post-012.json',
+    };
+
+    let currentStyle = 'style1';
+
+    function formatDate(dateStr) {
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('vi-VN', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    function renderPost(post, style) {
+      return `
+        <a class="back-link" href="index.html?style=${style}">← Quay lại danh sách</a>
+
+        <div class="post-meta">
+          <span>📅 ${formatDate(post.date)}</span>
+          <span>✍️ ${post.author}</span>
+          <span>⏱ ${post.readTime} phút đọc</span>
+        </div>
+
+        <h1>${post.title}</h1>
+
+        <div class="post-tags" style="margin-bottom: 32px;">
+          ${post.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+
+        <div class="post-body">
+          ${post.content}
+        </div>
+
+        <div style="margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--s1-border, #e8e4df);">
+          <a class="back-link" href="index.html?style=${style}">← Xem tất cả bài viết</a>
+        </div>
+      `;
+    }
+
+    function switchStyle(style, btn) {
+      currentStyle = style;
+      document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const body = document.getElementById('blog-body');
+      body.className = style;
+      document.getElementById('style-sheet').href = `${style}.css`;
+
+      localStorage.setItem('blog-style', style);
+
+      const params = new URLSearchParams(window.location.search);
+      params.set('style', style);
+      history.replaceState(null, '', `post.html?${params.toString()}`);
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || '001';
+      const styleParam = params.get('style') || localStorage.getItem('blog-style') || 'style1';
+
+      // Apply style
+      currentStyle = styleParam;
+      document.getElementById('blog-body').className = styleParam;
+      document.getElementById('style-sheet').href = `${styleParam}.css`;
+      const activeBtn = styleParam === 'style2' ? document.getElementById('btn-s2') : document.getElementById('btn-s1');
+      document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+      activeBtn.classList.add('active');
+
+      // Load post
+      const file = POST_FILES[id.padStart(3, '0')];
+      if (!file) {
+        document.getElementById('post-content').innerHTML = '<p>Không tìm thấy bài viết.</p>';
+        return;
+      }
+
+      try {
+        const res = await fetch(file);
+        const post = await res.json();
+        document.title = `${post.title} — Dev Blog RAG`;
+        document.getElementById('post-content').innerHTML = renderPost(post, currentStyle);
+      } catch (e) {
+        document.getElementById('post-content').innerHTML = '<p>Không thể tải bài viết. Vui lòng thử lại.</p>';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

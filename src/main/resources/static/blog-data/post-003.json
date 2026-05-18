@@ -1,0 +1,12 @@
+{
+  "id": "003",
+  "title": "Xây dựng Retrieval pipeline: Tìm kiếm ngữ nghĩa với pgvector",
+  "slug": "retrieval-pipeline-pgvector",
+  "date": "2025-02-08",
+  "author": "Huỳnh Xuân An",
+  "tags": ["pgvector", "Semantic Search", "Spring AI", "PostgreSQL", "Cosine Similarity"],
+  "summary": "Sau khi có dữ liệu đã embed, bài toán tiếp theo là retrieve đúng những chunk liên quan nhất khi người dùng đặt câu hỏi. Bài viết này đi sâu vào cách tối ưu retrieval để câu trả lời chính xác hơn.",
+  "coverImage": "../image/cover-03.png",
+  "readTime": 7,
+  "content": "<h2>Naive Retrieval và vấn đề của nó</h2><p>Cách đơn giản nhất: embed câu hỏi → tìm top-K chunk gần nhất theo cosine similarity → nhét vào prompt. Cách này hoạt động ổn trong 70% trường hợp, nhưng thất bại với câu hỏi mơ hồ hoặc yêu cầu tổng hợp nhiều điều luật.</p><h2>Cải thiện với Hybrid Search</h2><p>Kết hợp <strong>semantic search</strong> (pgvector cosine) với <strong>keyword search</strong> (PostgreSQL full-text search tiếng Việt). Dùng RRF (Reciprocal Rank Fusion) để merge kết quả:</p><pre><code>SELECT *, \n  (0.6 * vector_score + 0.4 * fts_score) AS final_score\nFROM documents\nORDER BY final_score DESC\nLIMIT 5;</code></pre><h2>Metadata Filtering</h2><p>Người dùng có thể filter theo loại văn bản (Luật, Nghị định, Thông tư), năm ban hành, cơ quan ban hành. Filter này áp dụng trước khi chạy vector search giúp giảm không gian tìm kiếm và tăng độ chính xác đáng kể.</p><h2>Re-ranking</h2><p>Top-K kết quả từ retrieval được re-rank bằng cross-encoder model nhỏ trước khi đưa vào LLM. Bước này tốn thêm ~200ms nhưng cải thiện relevance rõ rệt, đặc biệt với câu hỏi dài.</p><h2>Kết quả đo lường</h2><p>Với bộ 50 câu hỏi test: <strong>Precision@5 đạt 0.84</strong> sau khi áp dụng hybrid search + re-ranking, so với 0.71 của naive retrieval.</p>"
+}

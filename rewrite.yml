@@ -1,0 +1,6 @@
+type: specs.openrewrite.org/v1beta/recipe
+name: com.example.demo.java-21-upgrade
+displayName: Upgrade Java to 21
+description: Apply migration recipes to upgrade Java to 21
+recipeList:
+  - org.openrewrite.java.migrate.UpgradeToJava21

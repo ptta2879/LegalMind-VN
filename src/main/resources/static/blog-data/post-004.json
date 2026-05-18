@@ -1,0 +1,12 @@
+{
+  "id": "004",
+  "title": "Tích hợp LLM và thiết kế Prompt cho văn bản pháp luật",
+  "slug": "tich-hop-llm-prompt-engineering",
+  "date": "2025-02-22",
+  "author": "Huỳnh Xuân An",
+  "tags": ["Prompt Engineering", "LLM", "OpenAI", "Gemini", "Spring AI"],
+  "summary": "Chất lượng câu trả lời phụ thuộc rất nhiều vào cách thiết kế prompt. Với domain pháp luật, yêu cầu đặc thù là trả lời chính xác, có dẫn nguồn và không hallucinate — đây là thách thức lớn nhất của dự án.",
+  "coverImage": "../image/cover-04.png",
+  "readTime": 9,
+  "content": "<h2>Vấn đề Hallucination trong domain pháp luật</h2><p>LLM có xu hướng tự tin trả lời dù không có căn cứ. Trong lĩnh vực pháp luật, một thông tin sai có thể gây hậu quả nghiêm trọng. Vì vậy, prompt phải buộc LLM chỉ trả lời dựa trên context được cung cấp.</p><h2>System Prompt thiết kế</h2><pre><code>Bạn là trợ lý pháp luật chuyên về luật Việt Nam.\nChỉ trả lời dựa trên các đoạn văn bản pháp luật được cung cấp dưới đây.\nNếu không tìm thấy thông tin liên quan, hãy nói rõ \"Tôi không tìm thấy quy định về vấn đề này trong tài liệu hiện có\".\nMỗi thông tin phải kèm theo nguồn trích dẫn [Tên văn bản, Điều X].</code></pre><h2>Xử lý câu hỏi phức tạp với Chain of Thought</h2><p>Với câu hỏi liên quan nhiều điều luật, áp dụng CoT trong prompt giúp LLM phân tích từng bước trước khi đưa ra kết luận. Ví dụ: \"Hãy xác định các điều luật liên quan, sau đó tổng hợp...\"</p><h2>Multi-provider với Spring AI</h2><p>Spring AI abstraction layer cho phép switch giữa OpenAI GPT-4o và Google Gemini Pro chỉ bằng thay đổi config. Trong production, dùng Gemini cho tiếng Việt (nhanh hơn, rẻ hơn), fallback sang GPT-4o cho câu hỏi phức tạp.</p><h2>Streaming Response</h2><p>Implement SSE (Server-Sent Events) để stream câu trả lời từng token về frontend. Cải thiện perceived performance đáng kể — người dùng thấy kết quả ngay lập tức thay vì chờ toàn bộ response.</p>"
+}

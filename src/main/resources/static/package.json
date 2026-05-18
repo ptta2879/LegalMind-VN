@@ -1,0 +1,22 @@
+{
+  "name": "static",
+  "version": "1.0.0",
+  "main": "chat.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "tailwind:build": "tailwindcss -i ./css/tailwind-input.css -o ./css/tailwind.css --minify",
+    "tailwind:watch": "tailwindcss -i ./css/tailwind-input.css -o ./css/tailwind.css --watch",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "autoprefixer": "^10.5.0",
+    "postcss": "^8.5.10",
+    "tailwindcss": "^3.4.17"
+  }
+}
